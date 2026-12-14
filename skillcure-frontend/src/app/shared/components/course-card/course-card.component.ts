@@ -84,6 +84,10 @@ import { PublicApiService } from '../../../core/services/public-api.service';
     .prog-card:hover {
       transform: translateY(-6px);
       box-shadow: var(--sc-shadow-lg);
+      border-color: #cbd5e1;
+    }
+    .prog-card:hover .prog-icon {
+      transform: scale(1.12) rotate(-4deg);
     }
     .prog-header {
       padding: 16px 18px;
@@ -109,6 +113,7 @@ import { PublicApiService } from '../../../core/services/public-api.service';
       font-size: 1.15rem;
       background: #fff;
       box-shadow: var(--sc-shadow-sm);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .duration-pill {
       font-size: 0.76rem;

@@ -34,6 +34,21 @@ export const routes: Routes = [
     loadComponent: () => import('./features/public/contact/contact.component').then((m) => m.ContactComponent)
   },
   {
+    path: 'privacy-policy',
+    data: { policyKey: 'privacy' },
+    loadComponent: () => import('./features/public/policies/policy.component').then((m) => m.PolicyComponent)
+  },
+  {
+    path: 'refund-policy',
+    data: { policyKey: 'refund' },
+    loadComponent: () => import('./features/public/policies/policy.component').then((m) => m.PolicyComponent)
+  },
+  {
+    path: 'terms-and-conditions',
+    data: { policyKey: 'terms' },
+    loadComponent: () => import('./features/public/policies/policy.component').then((m) => m.PolicyComponent)
+  },
+  {
     path: '**',
     redirectTo: ''
   }

@@ -374,6 +374,11 @@ import { CourseDetail } from '../../../../shared/models/public.models';
       border-top: 1px solid var(--sc-border);
       font-size: 0.92rem;
       color: var(--sc-slate-600);
+      animation: modSlide 0.24s ease-out;
+    }
+    @keyframes modSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .module-body ul {
       margin: 8px 0 0;

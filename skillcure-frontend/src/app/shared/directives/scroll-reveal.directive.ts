@@ -9,10 +9,11 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
   private observer?: IntersectionObserver;
 
   @Input() revealDelay = 0;
+  @Input() revealStyle: 'up' | 'left' | 'right' | 'zoom' = 'up';
 
   ngOnInit(): void {
     const native = this.el.nativeElement;
-    native.classList.add('sc-reveal');
+    native.classList.add('sc-reveal', `sc-reveal--${this.revealStyle}`);
     if (this.revealDelay > 0) {
       native.style.transitionDelay = `${this.revealDelay}ms`;
     }
@@ -31,7 +32,7 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
     );
 
     this.observer.observe(native);
@@ -41,4 +42,3 @@ export class ScrollRevealDirective implements OnInit, OnDestroy {
     this.observer?.disconnect();
   }
 }
-

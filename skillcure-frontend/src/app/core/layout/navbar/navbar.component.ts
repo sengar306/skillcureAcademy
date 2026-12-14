@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PublicApiService } from '../../services/public-api.service';
@@ -27,8 +27,13 @@ import { CourseSummary } from '../../../shared/models/public.models';
           </div>
         </a>
 
-        <!-- Navigation Links (matches SkillCure Academy header names) -->
+        <!-- Navigation Links (Desktop horizontal + Mobile slide-in sidebar) -->
         <nav class="nav-links" [class.nav-links--open]="mobileOpen()" aria-label="Main navigation">
+          <div class="mobile-drawer-head">
+            <span class="drawer-title">SkillCure Academy</span>
+            <button type="button" class="drawer-close" (click)="closeAllMenus()" aria-label="Close menu">✕</button>
+          </div>
+
           <div class="nav-item">
             <a
               routerLink="/"
@@ -58,24 +63,62 @@ import { CourseSummary } from '../../../shared/models/public.models';
             <span class="nav-underline"></span>
 
             @if (openDropdown() === 'courses') {
-              <div class="dropdown-menu dropdown-menu--wide">
-                <div class="dropdown-col">
-                  <div class="dropdown-heading">Popular Courses</div>
-                  @for (c of popularCourses(); track c.slug) {
-                    <a [routerLink]="['/courses', c.slug]" class="dropdown-link" (click)="closeAllMenus()">
-                      <strong>{{ c.title }}</strong>
-                      <small>{{ c.duration }} · {{ c.categoryName }}</small>
-                    </a>
+              <div class="dropdown-menu mega-menu">
+                <div class="mega-domains">
+                  <div class="mega-heading">Domains</div>
+                  @for (dom of courseDomains; track dom.key) {
+                    <button
+                      type="button"
+                      class="domain-tab"
+                      [class.active]="activeDomain() === dom.key"
+                      (mouseenter)="activeDomain.set(dom.key)"
+                      (click)="activeDomain.set(dom.key)"
+                    >
+                      <span>{{ dom.label }}</span>
+                      <span class="domain-chev">›</span>
+                    </button>
                   }
+                  <a routerLink="/courses" class="mega-all-link" (click)="closeAllMenus()">
+                    View All 13 Courses <span>›</span>
+                  </a>
                 </div>
-                <div class="dropdown-col dropdown-col--side">
-                  <div class="dropdown-heading">All Tracks</div>
-                  <a routerLink="/courses" [queryParams]="{ category: 'data-ai' }" class="dropdown-simple" (click)="closeAllMenus()">Data &amp; AI</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'digital-creative' }" class="dropdown-simple" (click)="closeAllMenus()">Digital Marketing &amp; Design</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'sap-accounting' }" class="dropdown-simple" (click)="closeAllMenus()">SAP's S/4FICO, MM &amp; Tally+GST</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'cloud-engineering' }" class="dropdown-simple" (click)="closeAllMenus()">AWS Cloud Course</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'career-communication' }" class="dropdown-simple" (click)="closeAllMenus()">English Spoken &amp; Personality</a>
-                  <a routerLink="/courses" class="dropdown-view-all" (click)="closeAllMenus()">View All 13 Courses →</a>
+
+                <div class="mega-panel">
+                  <div class="mega-panel-title">{{ activeDomainObj().label }}</div>
+                  <div class="mega-cards-grid">
+                    <a
+                      routerLink="/courses"
+                      [queryParams]="activeDomainObj().queryParams"
+                      class="mega-card"
+                      (click)="closeAllMenus()"
+                    >
+                      <div class="mega-card-text">
+                        <strong>Programme Overview</strong>
+                        <span class="mega-sub">Curriculum, batches &amp; every learning mode</span>
+                        <small>{{ activeDomainObj().overviewDuration }}</small>
+                      </div>
+                      <div class="mega-thumb mega-thumb--blue" aria-hidden="true">📘</div>
+                    </a>
+
+                    @for (c of activeDomainCourses(); track c.slug) {
+                      <a [routerLink]="['/courses', c.slug]" class="mega-card" (click)="closeAllMenus()">
+                        <div class="mega-card-text">
+                          <strong>{{ c.title }}</strong>
+                          <span class="mega-sub">{{ c.deliveryMode }}</span>
+                          <small>{{ c.duration }}</small>
+                        </div>
+                        <div
+                          class="mega-thumb"
+                          [class.mega-thumb--purple]="c.cardTheme === 'purple'"
+                          [class.mega-thumb--green]="c.cardTheme === 'green'"
+                          [class.mega-thumb--blue]="!c.cardTheme || c.cardTheme === 'blue'"
+                          aria-hidden="true"
+                        >
+                          {{ c.categorySlug === 'data-ai' ? '📊' : c.categorySlug === 'digital-creative' ? '🚀' : c.categorySlug === 'sap-accounting' ? '💼' : c.categorySlug === 'cloud-engineering' ? '☁️' : '🎯' }}
+                        </div>
+                      </a>
+                    }
+                  </div>
                 </div>
               </div>
             }
@@ -130,7 +173,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
           <button
             type="button"
             class="mobile-toggle"
-            (click)="mobileOpen.set(!mobileOpen())"
+            (click)="toggleMobileMenu()"
             aria-label="Toggle navigation menu"
             [attr.aria-expanded]="mobileOpen()"
           >
@@ -138,7 +181,12 @@ import { CourseSummary } from '../../../shared/models/public.models';
           </button>
         </div>
       </div>
+      <div class="scroll-progress" [style.width.%]="scrollPercent()" aria-hidden="true"></div>
     </header>
+
+    @if (mobileOpen()) {
+      <div class="mobile-backdrop" (click)="closeAllMenus()" aria-hidden="true"></div>
+    }
   `,
   styles: [`
     .sc-navbar {
@@ -148,14 +196,23 @@ import { CourseSummary } from '../../../shared/models/public.models';
       right: 0;
       width: 100%;
       z-index: 900;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-      transition: box-shadow 0.25s ease, background 0.25s ease;
+      background: rgba(251, 253, 255, 0.65);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.35);
+      transition: box-shadow 0.28s ease, background 0.28s ease, border-color 0.28s ease;
     }
     .sc-navbar--scrolled {
-      background: rgba(255, 255, 255, 0.99);
-      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom-color: rgba(226, 232, 240, 0.95);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.14);
+    }
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #06b6d4 100%);
+      transition: width 0.08s linear;
+      pointer-events: none;
     }
     .nav-inner {
       display: flex;
@@ -277,62 +334,144 @@ import { CourseSummary } from '../../../shared/models/public.models';
       from { opacity: 0; transform: translateY(-6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .dropdown-menu--wide {
-      min-width: 540px;
+    .mega-menu {
+      left: -120px;
+      width: min(860px, calc(100vw - 40px));
       flex-direction: row;
-      gap: 16px;
-      padding: 16px;
+      padding: 0;
+      overflow: hidden;
+      border-radius: 18px;
     }
-    .dropdown-col {
-      flex: 1;
+    .mega-domains {
+      width: 245px;
+      flex-shrink: 0;
+      padding: 20px 14px;
+      border-right: 1px solid var(--sc-border);
+      background: #fbfdff;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
-    .dropdown-col--side {
-      border-left: 1px solid var(--sc-border);
-      padding-left: 16px;
-    }
-    .dropdown-heading {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--sc-slate-500);
-      padding: 4px 10px 6px;
-    }
-    .dropdown-link {
-      display: flex;
-      flex-direction: column;
-      padding: 8px 10px;
-      border-radius: 9px;
-      transition: background 0.15s ease;
-    }
-    .dropdown-link strong {
-      font-size: 0.9rem;
+    .mega-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
       color: var(--sc-navy);
+      padding: 0 10px 8px;
     }
-    .dropdown-link small {
-      font-size: 0.77rem;
-      color: var(--sc-slate-500);
-    }
-    .dropdown-link:hover,
-    .dropdown-simple:hover {
-      background: var(--sc-primary-soft);
-    }
-    .dropdown-simple {
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.89rem;
-      font-weight: 500;
+    .domain-tab {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
       color: var(--sc-slate-700);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .dropdown-view-all {
+    .domain-tab:hover,
+    .domain-tab.active {
+      background: #eff6ff;
+      color: var(--sc-primary);
+    }
+    .domain-chev {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .mega-all-link {
       margin-top: auto;
-      padding: 8px 10px;
+      padding: 12px 10px 4px;
       font-size: 0.88rem;
       font-weight: 700;
       color: var(--sc-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mega-panel {
+      flex: 1;
+      padding: 22px 24px;
+      background: #fff;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .mega-panel-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--sc-navy);
+      margin-bottom: 16px;
+    }
+    .mega-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .mega-card {
+      border: 1px solid var(--sc-border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .mega-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.25);
+      transform: translateY(-2px);
+    }
+    .mega-card-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .mega-card-text strong {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--sc-navy);
+      line-height: 1.25;
+    }
+    .mega-sub {
+      font-size: 0.77rem;
+      font-weight: 500;
+      color: var(--sc-primary);
+      line-height: 1.3;
+    }
+    .mega-card-text small {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--sc-slate-500);
+      margin-top: 2px;
+    }
+    .mega-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+    }
+    .mega-thumb--blue {
+      background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+    }
+    .mega-thumb--purple {
+      background: linear-gradient(135deg, #6d28d9 0%, #a78bfa 100%);
+    }
+    .mega-thumb--green {
+      background: linear-gradient(135deg, #059669 0%, #34d399 100%);
     }
     .nav-right {
       display: flex;
@@ -346,7 +485,9 @@ import { CourseSummary } from '../../../shared/models/public.models';
       white-space: nowrap;
       min-height: 40px;
     }
-    .mobile-cta {
+    .mobile-cta,
+    .mobile-drawer-head,
+    .mobile-backdrop {
       display: none;
     }
     .mobile-toggle {
@@ -381,27 +522,68 @@ import { CourseSummary } from '../../../shared/models/public.models';
       .nav-cta {
         display: none;
       }
+      .mobile-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 890;
+        background: rgba(15, 23, 42, 0.48);
+        backdrop-filter: blur(3px);
+      }
+      .mobile-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 14px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid var(--sc-border);
+      }
+      .drawer-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #0f2b5b;
+      }
+      .drawer-close {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1px solid var(--sc-border);
+        background: #f8fafc;
+        color: var(--sc-navy);
+        font-size: 1rem;
+        cursor: pointer;
+      }
       .mobile-cta {
         display: inline-flex;
-        margin-top: 8px;
+        margin-top: 12px;
+        width: 100%;
       }
       .nav-links {
-        display: none;
+        display: flex;
         position: fixed;
-        top: 78px;
-        left: 0;
+        top: 0;
         right: 0;
         bottom: 0;
-        background: #fff;
+        width: min(340px, 86vw);
+        height: 100vh;
+        height: 100dvh;
+        z-index: 980;
+        background: #ffffff;
+        box-shadow: -16px 0 40px rgba(15, 23, 42, 0.18);
         flex-direction: column;
         align-items: stretch;
         justify-content: flex-start;
         padding: 20px;
-        gap: 10px;
+        gap: 6px;
         overflow-y: auto;
+        transform: translateX(100%);
+        visibility: hidden;
+        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;
       }
       .nav-links--open {
-        display: flex;
+        transform: translateX(0);
+        visibility: visible;
       }
       .nav-item {
         align-items: stretch;
@@ -409,24 +591,45 @@ import { CourseSummary } from '../../../shared/models/public.models';
       .nav-link,
       .nav-trigger {
         font-size: 0.94rem;
+        padding: 11px 12px;
+        border-radius: 9px;
+        justify-content: space-between;
+        width: 100%;
+      }
+      .nav-link:hover,
+      .nav-trigger:hover,
+      .nav-link.is-active {
+        background: var(--sc-primary-soft);
       }
       .nav-underline {
         display: none;
       }
       .dropdown-menu,
-      .dropdown-menu--wide {
+      .mega-menu {
         position: static;
+        left: 0;
+        width: 100%;
         min-width: 100%;
         box-shadow: none;
         border: 1px solid var(--sc-border);
         flex-direction: column;
         margin-top: 6px;
       }
-      .dropdown-col--side {
-        border-left: none;
-        border-top: 1px solid var(--sc-border);
-        padding-left: 0;
-        padding-top: 10px;
+      .dropdown-menu::before {
+        display: none;
+      }
+      .mega-domains {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--sc-border);
+        padding: 12px;
+      }
+      .mega-panel {
+        padding: 12px;
+        max-height: none;
+      }
+      .mega-cards-grid {
+        grid-template-columns: 1fr;
       }
     }
   `]
@@ -437,14 +640,59 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private closeTimer?: ReturnType<typeof setTimeout>;
 
-  readonly popularCourses = signal<CourseSummary[]>([]);
+  readonly allCourses = signal<CourseSummary[]>([]);
+  readonly activeDomain = signal<'data-ai' | 'digital-creative' | 'sap-accounting' | 'cloud-career'>('data-ai');
   readonly openDropdown = signal<'courses' | null>(null);
   readonly mobileOpen = signal(false);
   readonly isScrolled = signal(false);
+  readonly scrollPercent = signal(0);
+
+  readonly courseDomains = [
+    {
+      key: 'data-ai' as const,
+      label: 'Data Analytics & AI',
+      overviewDuration: '3 to 6 Months',
+      queryParams: { category: 'data-ai' },
+      categorySlugs: ['data-ai']
+    },
+    {
+      key: 'digital-creative' as const,
+      label: 'Digital Marketing & Design',
+      overviewDuration: '3 to 4 Months',
+      queryParams: { category: 'digital-creative' },
+      categorySlugs: ['digital-creative']
+    },
+    {
+      key: 'sap-accounting' as const,
+      label: 'SAP S/4HANA & Tally + GST',
+      overviewDuration: '2 to 4 Months',
+      queryParams: { category: 'sap-accounting' },
+      categorySlugs: ['sap-accounting']
+    },
+    {
+      key: 'cloud-career' as const,
+      label: 'AWS Cloud & Career Skills',
+      overviewDuration: '6 Weeks to 3.5 Months',
+      queryParams: { category: 'cloud-engineering' },
+      categorySlugs: ['cloud-engineering', 'career-communication']
+    }
+  ];
+
+  readonly activeDomainObj = computed(
+    () => this.courseDomains.find((d) => d.key === this.activeDomain()) ?? this.courseDomains[0]
+  );
+
+  readonly activeDomainCourses = computed(() => {
+    const slugs = this.activeDomainObj().categorySlugs;
+    return this.allCourses().filter((c) => slugs.includes(c.categorySlug));
+  });
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.isScrolled.set(window.scrollY > 18);
+    const y = window.scrollY;
+    this.isScrolled.set(y > 18);
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    this.scrollPercent.set(max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0);
   }
 
   @HostListener('document:click', ['$event'])
@@ -460,8 +708,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.api.getCourses({ popularOnly: true }).subscribe((list) => {
-      this.popularCourses.set(list.slice(0, 6));
+    this.api.getCourses().subscribe((list) => {
+      this.allCourses.set(list);
     });
   }
 
@@ -486,6 +734,10 @@ export class NavbarComponent implements OnInit, OnDestroy {
   toggleDropdown(name: 'courses'): void {
     this.clearCloseTimer();
     this.openDropdown.set(this.openDropdown() === name ? null : name);
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileOpen.set(!this.mobileOpen());
   }
 
   closeAllMenus(): void {

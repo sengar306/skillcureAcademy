@@ -39,6 +39,11 @@ import { EnquiryFormComponent } from '../enquiry-form/enquiry-form.component';
       align-items: center;
       justify-content: center;
       padding: 18px;
+      animation: backdropFade 0.2s ease-out;
+    }
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     .modal-card {
       width: 100%;
@@ -47,6 +52,11 @@ import { EnquiryFormComponent } from '../enquiry-form/enquiry-form.component';
       max-height: 92vh;
       overflow-y: auto;
       box-shadow: 0 24px 50px rgba(15, 23, 42, 0.25);
+      animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.94) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-header {
       display: flex;
