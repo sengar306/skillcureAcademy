@@ -1,0 +1,36 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    loadComponent: () => import('./features/public/home/home.component').then((m) => m.HomeComponent)
+  },
+  {
+    path: 'about',
+    loadComponent: () => import('./features/public/about/about.component').then((m) => m.AboutComponent)
+  },
+  {
+    path: 'courses',
+    loadComponent: () =>
+      import('./features/public/courses/course-list/course-list.component').then((m) => m.CourseListComponent)
+  },
+  {
+    path: 'courses/:slug',
+    loadComponent: () =>
+      import('./features/public/courses/course-detail/course-detail.component').then((m) => m.CourseDetailComponent)
+  },
+  {
+    path: 'placements',
+    loadComponent: () =>
+      import('./features/public/placements/placements.component').then((m) => m.PlacementsComponent)
+  },
+  {
+    path: 'contact',
+    loadComponent: () => import('./features/public/contact/contact.component').then((m) => m.ContactComponent)
+  },
+  {
+    path: '**',
+    redirectTo: ''
+  }
+];
+
