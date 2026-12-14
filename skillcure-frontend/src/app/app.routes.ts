@@ -25,6 +25,11 @@ export const routes: Routes = [
       import('./features/public/placements/placements.component').then((m) => m.PlacementsComponent)
   },
   {
+    path: 'certificate',
+    loadComponent: () =>
+      import('./features/public/certificate/certificate.component').then((m) => m.CertificateComponent)
+  },
+  {
     path: 'contact',
     loadComponent: () => import('./features/public/contact/contact.component').then((m) => m.ContactComponent)
   },

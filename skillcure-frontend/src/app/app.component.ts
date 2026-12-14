@@ -30,6 +30,9 @@ import { EnquiryModalComponent } from './shared/components/enquiry-modal/enquiry
     </a>
   `,
   styles: [`
+    main {
+      padding-top: 78px;
+    }
     .wa-float {
       position: fixed;
       right: 22px;

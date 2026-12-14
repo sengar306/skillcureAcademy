@@ -12,21 +12,36 @@ import { CourseSummary } from '../../../shared/models/public.models';
   template: `
     <header class="sc-navbar" [class.sc-navbar--scrolled]="isScrolled()">
       <div class="sc-container nav-inner">
-        <!-- Logo Left -->
+        <!-- SkillCure Academy Brand Lockup (matches uploaded header screenshot) -->
         <a routerLink="/" class="brand" (click)="closeAllMenus()">
-          <svg class="brand-mark" viewBox="0 0 38 38" width="36" height="36" aria-hidden="true">
-            <path d="M19 3L33 17L19 31L5 17L19 3Z" fill="#2563eb"/>
-            <path d="M19 3L26 10L19 17L12 10L19 3Z" fill="#0f172a"/>
-            <path d="M19 21L24 26L19 31L14 26L19 21Z" fill="#0f172a"/>
+          <svg class="brand-mark" viewBox="0 0 44 40" width="40" height="36" aria-hidden="true">
+            <path d="M22 4L40 13L22 22L4 13L22 4Z" fill="#0f2b5b"/>
+            <path d="M10 17.5V27.5C10 29.8 15.4 33 22 33C28.6 33 34 29.8 34 27.5V17.5L22 23.5L10 17.5Z" fill="#2563eb"/>
+            <path d="M37 14.5V26" stroke="#0f2b5b" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="37" cy="27.5" r="2.2" fill="#2563eb"/>
           </svg>
+          <span class="brand-divider" aria-hidden="true"></span>
           <div class="brand-text">
             <span class="brand-name">SkillCure</span>
-            <span class="brand-tagline">Noida's Career Launchpad</span>
+            <span class="brand-sub">Academy</span>
           </div>
         </a>
 
-        <!-- Centered Navigation Links -->
+        <!-- Navigation Links (matches SkillCure Academy header names) -->
         <nav class="nav-links" [class.nav-links--open]="mobileOpen()" aria-label="Main navigation">
+          <div class="nav-item">
+            <a
+              routerLink="/"
+              class="nav-link"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeAllMenus()"
+            >
+              HOME
+            </a>
+            <span class="nav-underline"></span>
+          </div>
+
           <div
             class="nav-item has-dropdown"
             (mouseenter)="openOnHover('courses')"
@@ -38,14 +53,14 @@ import { CourseSummary } from '../../../shared/models/public.models';
               (click)="toggleDropdown('courses')"
               [class.active]="openDropdown() === 'courses'"
             >
-              Courses <span class="chevron">▾</span>
+              OUR COURSES <span class="chevron">▾</span>
             </button>
             <span class="nav-underline"></span>
 
             @if (openDropdown() === 'courses') {
               <div class="dropdown-menu dropdown-menu--wide">
                 <div class="dropdown-col">
-                  <div class="dropdown-heading">Popular Programs</div>
+                  <div class="dropdown-heading">Popular Courses</div>
                   @for (c of popularCourses(); track c.slug) {
                     <a [routerLink]="['/courses', c.slug]" class="dropdown-link" (click)="closeAllMenus()">
                       <strong>{{ c.title }}</strong>
@@ -54,11 +69,11 @@ import { CourseSummary } from '../../../shared/models/public.models';
                   }
                 </div>
                 <div class="dropdown-col dropdown-col--side">
-                  <div class="dropdown-heading">Browse by Track</div>
+                  <div class="dropdown-heading">All Tracks</div>
                   <a routerLink="/courses" [queryParams]="{ category: 'data-ai' }" class="dropdown-simple" (click)="closeAllMenus()">Data &amp; AI</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'digital-creative' }" class="dropdown-simple" (click)="closeAllMenus()">AI + Digital &amp; Design</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'sap-accounting' }" class="dropdown-simple" (click)="closeAllMenus()">SAP FICO, MM &amp; Tally + GST</a>
-                  <a routerLink="/courses" [queryParams]="{ category: 'cloud-engineering' }" class="dropdown-simple" (click)="closeAllMenus()">AWS Cloud Engineering</a>
+                  <a routerLink="/courses" [queryParams]="{ category: 'digital-creative' }" class="dropdown-simple" (click)="closeAllMenus()">Digital Marketing &amp; Design</a>
+                  <a routerLink="/courses" [queryParams]="{ category: 'sap-accounting' }" class="dropdown-simple" (click)="closeAllMenus()">SAP's S/4FICO, MM &amp; Tally+GST</a>
+                  <a routerLink="/courses" [queryParams]="{ category: 'cloud-engineering' }" class="dropdown-simple" (click)="closeAllMenus()">AWS Cloud Course</a>
                   <a routerLink="/courses" [queryParams]="{ category: 'career-communication' }" class="dropdown-simple" (click)="closeAllMenus()">English Spoken &amp; Personality</a>
                   <a routerLink="/courses" class="dropdown-view-all" (click)="closeAllMenus()">View All 13 Courses →</a>
                 </div>
@@ -66,77 +81,39 @@ import { CourseSummary } from '../../../shared/models/public.models';
             }
           </div>
 
-          <div
-            class="nav-item has-dropdown"
-            (mouseenter)="openOnHover('centres')"
-            (mouseleave)="scheduleClose()"
-          >
-            <button
-              type="button"
-              class="nav-trigger"
-              (click)="toggleDropdown('centres')"
-              [class.active]="openDropdown() === 'centres'"
-            >
-              Centres <span class="chevron">▾</span>
-            </button>
-            <span class="nav-underline nav-underline--blue"></span>
-
-            @if (openDropdown() === 'centres') {
-              <div class="dropdown-menu">
-                <a routerLink="/" fragment="explore-centres" class="dropdown-link" (click)="closeAllMenus()">
-                  <strong>Noida Sector 2 Campus</strong>
-                  <small>A-78, Below Noida Sector 15 Metro Station</small>
-                </a>
-                <a routerLink="/courses" [queryParams]="{ mode: 'Online' }" class="dropdown-link" (click)="closeAllMenus()">
-                  <strong>Live &amp; Recorded Online</strong>
-                  <small>1-year access &amp; unlimited backup classes</small>
-                </a>
-                <a routerLink="/contact" class="dropdown-link" (click)="closeAllMenus()">
-                  <strong>Get Free Consultancy</strong>
-                  <small>Call / WhatsApp +91 85953 85355</small>
-                </a>
-              </div>
-            }
-          </div>
-
           <div class="nav-item">
-            <a routerLink="/placements" fragment="hiring-drives" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
-              Hiring Drives
+            <a routerLink="/about" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
+              ABOUT US
             </a>
             <span class="nav-underline"></span>
           </div>
 
           <div class="nav-item">
-            <a routerLink="/placements" class="nav-link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeAllMenus()">
-              Placement Highlights
+            <a routerLink="/contact" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
+              CONTACT
             </a>
             <span class="nav-underline"></span>
           </div>
 
-          <div
-            class="nav-item has-dropdown"
-            (mouseenter)="openOnHover('more')"
-            (mouseleave)="scheduleClose()"
-          >
-            <button
-              type="button"
-              class="nav-trigger"
-              (click)="toggleDropdown('more')"
-              [class.active]="openDropdown() === 'more'"
-            >
-              More <span class="chevron">▾</span>
-            </button>
+          <div class="nav-item">
+            <a routerLink="/certificate" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
+              CERTIFICATE
+            </a>
             <span class="nav-underline"></span>
+          </div>
 
-            @if (openDropdown() === 'more') {
-              <div class="dropdown-menu dropdown-menu--right">
-                <a routerLink="/about" class="dropdown-simple" (click)="closeAllMenus()">About SkillCure Academy</a>
-                <a routerLink="/" fragment="how-it-works" class="dropdown-simple" (click)="closeAllMenus()">How It Works</a>
-                <a routerLink="/" fragment="upcoming-batches" class="dropdown-simple" (click)="closeAllMenus()">Upcoming Batches</a>
-                <a routerLink="/" fragment="faqs" class="dropdown-simple" (click)="closeAllMenus()">FAQs</a>
-                <a routerLink="/contact" class="dropdown-simple" (click)="closeAllMenus()">Contact &amp; Directions</a>
-              </div>
-            }
+          <div class="nav-item">
+            <a routerLink="/" fragment="upcoming-batches" class="nav-link" (click)="closeAllMenus()">
+              UPCOMING BATCHES
+            </a>
+            <span class="nav-underline"></span>
+          </div>
+
+          <div class="nav-item">
+            <a routerLink="/placements" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
+              PLACEMENTS
+            </a>
+            <span class="nav-underline"></span>
           </div>
 
           <button type="button" class="sc-btn sc-btn--primary mobile-cta" (click)="openEnquiry()">
@@ -147,7 +124,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
         <!-- Right CTA + Mobile Toggle -->
         <div class="nav-right">
           <button type="button" class="sc-btn sc-btn--primary nav-cta" (click)="openEnquiry()">
-            Enquire Now →
+            Get Free Consultancy
           </button>
 
           <button
@@ -165,59 +142,64 @@ import { CourseSummary } from '../../../shared/models/public.models';
   `,
   styles: [`
     .sc-navbar {
-      position: sticky;
+      position: fixed;
       top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
       z-index: 900;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
       transition: box-shadow 0.25s ease, background 0.25s ease;
     }
     .sc-navbar--scrolled {
-      background: rgba(255, 255, 255, 0.98);
+      background: rgba(255, 255, 255, 0.99);
       box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
     }
     .nav-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 76px;
-      gap: 20px;
+      height: 78px;
+      gap: 16px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       flex-shrink: 0;
     }
     .brand-mark {
       transition: transform 0.25s ease;
     }
     .brand:hover .brand-mark {
-      transform: rotate(12deg) scale(1.04);
+      transform: scale(1.05);
+    }
+    .brand-divider {
+      width: 1.5px;
+      height: 30px;
+      background: #cbd5e1;
+      border-radius: 2px;
     }
     .brand-text {
       display: flex;
       flex-direction: column;
-      line-height: 1.05;
+      line-height: 1.02;
     }
-    .brand-name {
+    .brand-name,
+    .brand-sub {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.38rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      color: var(--sc-navy);
-      letter-spacing: -0.03em;
-    }
-    .brand-tagline {
-      font-size: 0.67rem;
-      font-weight: 600;
-      color: var(--sc-slate-500);
+      color: #0f2b5b;
+      letter-spacing: -0.02em;
     }
     .nav-links {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 20px;
       flex: 1;
     }
     .nav-item {
@@ -231,14 +213,15 @@ import { CourseSummary } from '../../../shared/models/public.models';
       background: none;
       border: none;
       font-family: inherit;
-      font-size: 0.94rem;
-      font-weight: 500;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
       color: var(--sc-navy);
       cursor: pointer;
-      padding: 8px 4px;
+      padding: 8px 3px;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       white-space: nowrap;
       transition: color 0.15s ease;
     }
@@ -250,19 +233,16 @@ import { CourseSummary } from '../../../shared/models/public.models';
     }
     .chevron {
       font-size: 0.72rem;
-      opacity: 0.75;
+      opacity: 0.8;
     }
     .nav-underline {
-      height: 2px;
-      width: 24px;
+      height: 2.5px;
+      width: 28px;
       border-radius: 2px;
-      background: var(--sc-navy);
+      background: var(--sc-primary);
       opacity: 0;
       transform: scaleX(0.4);
       transition: all 0.2s ease;
-    }
-    .nav-underline--blue {
-      background: var(--sc-primary);
     }
     .nav-item:hover .nav-underline,
     .nav-link.is-active + .nav-underline {
@@ -302,11 +282,6 @@ import { CourseSummary } from '../../../shared/models/public.models';
       flex-direction: row;
       gap: 16px;
       padding: 16px;
-    }
-    .dropdown-menu--right {
-      left: auto;
-      right: 0;
-      min-width: 240px;
     }
     .dropdown-col {
       flex: 1;
@@ -362,12 +337,12 @@ import { CourseSummary } from '../../../shared/models/public.models';
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
     }
     .nav-cta {
-      padding: 10px 18px;
-      font-size: 0.88rem;
+      padding: 9px 16px;
+      font-size: 0.84rem;
       white-space: nowrap;
       min-height: 40px;
     }
@@ -390,12 +365,16 @@ import { CourseSummary } from '../../../shared/models/public.models';
       height: 2px;
       background: var(--sc-navy);
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1180px) {
       .nav-links {
-        gap: 16px;
+        gap: 12px;
+      }
+      .nav-link,
+      .nav-trigger {
+        font-size: 0.76rem;
       }
     }
-    @media (max-width: 960px) {
+    @media (max-width: 1020px) {
       .mobile-toggle {
         display: flex;
       }
@@ -409,7 +388,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
       .nav-links {
         display: none;
         position: fixed;
-        top: 76px;
+        top: 78px;
         left: 0;
         right: 0;
         bottom: 0;
@@ -426,6 +405,10 @@ import { CourseSummary } from '../../../shared/models/public.models';
       }
       .nav-item {
         align-items: stretch;
+      }
+      .nav-link,
+      .nav-trigger {
+        font-size: 0.94rem;
       }
       .nav-underline {
         display: none;
@@ -455,7 +438,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private closeTimer?: ReturnType<typeof setTimeout>;
 
   readonly popularCourses = signal<CourseSummary[]>([]);
-  readonly openDropdown = signal<'courses' | 'centres' | 'more' | null>(null);
+  readonly openDropdown = signal<'courses' | null>(null);
   readonly mobileOpen = signal(false);
   readonly isScrolled = signal(false);
 
@@ -486,21 +469,21 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.clearCloseTimer();
   }
 
-  openOnHover(name: 'courses' | 'centres' | 'more'): void {
-    if (window.innerWidth <= 960) return;
+  openOnHover(name: 'courses'): void {
+    if (window.innerWidth <= 1020) return;
     this.clearCloseTimer();
     this.openDropdown.set(name);
   }
 
   scheduleClose(): void {
-    if (window.innerWidth <= 960) return;
+    if (window.innerWidth <= 1020) return;
     this.clearCloseTimer();
     this.closeTimer = setTimeout(() => {
       this.openDropdown.set(null);
     }, 150);
   }
 
-  toggleDropdown(name: 'courses' | 'centres' | 'more'): void {
+  toggleDropdown(name: 'courses'): void {
     this.clearCloseTimer();
     this.openDropdown.set(this.openDropdown() === name ? null : name);
   }
