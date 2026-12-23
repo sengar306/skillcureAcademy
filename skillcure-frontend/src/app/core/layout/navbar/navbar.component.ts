@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { PublicApiService } from '../../services/public-api.service';
 import { EnquiryModalService } from '../../services/enquiry-modal.service';
+import { AuthService } from '../../services/auth.service';
 import { CourseSummary } from '../../../shared/models/public.models';
 
 @Component({
@@ -12,14 +13,15 @@ import { CourseSummary } from '../../../shared/models/public.models';
   template: `
     <header class="sc-navbar" [class.sc-navbar--scrolled]="isScrolled()">
       <div class="sc-container nav-inner">
-        <!-- SkillCure Academy Brand Lockup (matches uploaded header screenshot) -->
+        <!-- SkillCure Academy Brand Lockup -->
         <a routerLink="/" class="brand" (click)="closeAllMenus()">
-          <svg class="brand-mark" viewBox="0 0 44 40" width="40" height="36" aria-hidden="true">
-            <path d="M22 4L40 13L22 22L4 13L22 4Z" fill="#0f2b5b"/>
-            <path d="M10 17.5V27.5C10 29.8 15.4 33 22 33C28.6 33 34 29.8 34 27.5V17.5L22 23.5L10 17.5Z" fill="#2563eb"/>
-            <path d="M37 14.5V26" stroke="#0f2b5b" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="37" cy="27.5" r="2.2" fill="#2563eb"/>
-          </svg>
+          <img
+            src="/assets/brand/skillcure-logo.png"
+            alt="SkillCure Academy logo"
+            class="brand-mark"
+            width="40"
+            height="40"
+          />
           <span class="brand-divider" aria-hidden="true"></span>
           <div class="brand-text">
             <span class="brand-name">SkillCure</span>
@@ -30,7 +32,10 @@ import { CourseSummary } from '../../../shared/models/public.models';
         <!-- Navigation Links (Desktop horizontal + Mobile slide-in sidebar) -->
         <nav class="nav-links" [class.nav-links--open]="mobileOpen()" aria-label="Main navigation">
           <div class="mobile-drawer-head">
-            <span class="drawer-title">SkillCure Academy</span>
+            <span class="drawer-brand">
+              <img src="/assets/brand/skillcure-logo.png" alt="SkillCure Academy" width="28" height="28" />
+              <span class="drawer-title">SkillCure Academy</span>
+            </span>
             <button type="button" class="drawer-close" (click)="closeAllMenus()" aria-label="Close menu">✕</button>
           </div>
 
@@ -65,7 +70,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
             @if (openDropdown() === 'courses') {
               <div class="dropdown-menu mega-menu">
                 <div class="mega-domains">
-                  <div class="mega-heading">Domains</div>
+                  <div class="mega-heading">Career Domains</div>
                   @for (dom of courseDomains; track dom.key) {
                     <button
                       type="button"
@@ -79,49 +84,137 @@ import { CourseSummary } from '../../../shared/models/public.models';
                     </button>
                   }
                   <a routerLink="/courses" class="mega-all-link" (click)="closeAllMenus()">
-                    View All 13 Courses <span>›</span>
+                    Explore All 13 Courses <span>→</span>
                   </a>
                 </div>
 
-                <div class="mega-panel">
-                  <div class="mega-panel-title">{{ activeDomainObj().label }}</div>
-                  <div class="mega-cards-grid">
-                    <a
-                      routerLink="/courses"
-                      [queryParams]="activeDomainObj().queryParams"
-                      class="mega-card"
-                      (click)="closeAllMenus()"
-                    >
-                      <div class="mega-card-text">
-                        <strong>Programme Overview</strong>
-                        <span class="mega-sub">Curriculum, batches &amp; every learning mode</span>
-                        <small>{{ activeDomainObj().overviewDuration }}</small>
-                      </div>
-                      <div class="mega-thumb mega-thumb--blue" aria-hidden="true">📘</div>
-                    </a>
+                <div class="mega-panel-wrap">
+                  <div class="mega-panel">
+                    <div class="mega-panel-head">
+                      <div class="mega-panel-title">{{ activeDomainObj().label }}</div>
+                      <span class="mega-mode-chip">Noida &amp; Live Online</span>
+                    </div>
 
-                    @for (c of activeDomainCourses(); track c.slug) {
-                      <a [routerLink]="['/courses', c.slug]" class="mega-card" (click)="closeAllMenus()">
+                    <div class="mega-cards-grid">
+                      <a
+                        routerLink="/courses"
+                        [queryParams]="activeDomainObj().queryParams"
+                        class="mega-card mega-card--overview"
+                        (click)="closeAllMenus()"
+                      >
+                        <div class="mega-thumb mega-thumb--navy" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                          </svg>
+                        </div>
                         <div class="mega-card-text">
-                          <strong>{{ c.title }}</strong>
-                          <span class="mega-sub">{{ c.deliveryMode }}</span>
-                          <small>{{ c.duration }}</small>
+                          <strong>Programme Overview</strong>
+                          <span class="mega-meta">{{ activeDomainObj().overviewDuration }} · Full Syllabus &amp; Modes</span>
                         </div>
-                        <div
-                          class="mega-thumb"
-                          [class.mega-thumb--purple]="c.cardTheme === 'purple'"
-                          [class.mega-thumb--green]="c.cardTheme === 'green'"
-                          [class.mega-thumb--blue]="!c.cardTheme || c.cardTheme === 'blue'"
-                          aria-hidden="true"
-                        >
-                          {{ c.categorySlug === 'data-ai' ? '📊' : c.categorySlug === 'digital-creative' ? '🚀' : c.categorySlug === 'sap-accounting' ? '💼' : c.categorySlug === 'cloud-engineering' ? '☁️' : '🎯' }}
-                        </div>
+                        <span class="mega-go" aria-hidden="true">↗</span>
                       </a>
-                    }
+
+                      @for (c of activeDomainCourses(); track c.slug) {
+                        <a [routerLink]="['/courses', c.slug]" class="mega-card" (click)="closeAllMenus()">
+                          <div
+                            class="mega-thumb"
+                            [class.mega-thumb--purple]="c.cardTheme === 'purple'"
+                            [class.mega-thumb--green]="c.cardTheme === 'green'"
+                            [class.mega-thumb--amber]="c.categorySlug === 'digital-creative'"
+                            [class.mega-thumb--blue]="!c.cardTheme || c.cardTheme === 'blue'"
+                            aria-hidden="true"
+                          >
+                            @switch (getCourseIconKind(c)) {
+                              @case ('sparkles') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/>
+                                  <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                              }
+                              @case ('nodes') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/>
+                                  <path d="M8.2 7.2 15.8 7.2M7.3 8.2l3.4 7.5M16.7 8.2l-3.4 7.5"/>
+                                </svg>
+                              }
+                              @case ('trend') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 6-6"/>
+                                </svg>
+                              }
+                              @case ('finance') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>
+                                </svg>
+                              }
+                              @case ('chip') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4"/>
+                                </svg>
+                              }
+                              @case ('growth') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="m3 11 18-6-6 18-3-7-9-5Z"/>
+                                </svg>
+                              }
+                              @case ('design') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>
+                                </svg>
+                              }
+                              @case ('cloud') {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17.3 9.5a3.5 3.5 0 0 1 .2 9.5Z"/>
+                                </svg>
+                              }
+                              @default {
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                                </svg>
+                              }
+                            }
+                          </div>
+                          <div class="mega-card-text">
+                            <strong>{{ c.title }}</strong>
+                            <span class="mega-meta">{{ c.duration }} · {{ c.deliveryMode }}</span>
+                          </div>
+                          <span class="mega-go" aria-hidden="true">↗</span>
+                        </a>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="mega-footer">
+                    <span>Not sure which cohort suits your goal?</span>
+                    <button type="button" class="mega-consult-btn" (click)="openEnquiry()">
+                      Book Free Demo &amp; Counselling →
+                    </button>
                   </div>
                 </div>
               </div>
             }
+          </div>
+
+          <div class="nav-item">
+            <a routerLink="/" fragment="masterclasses" class="nav-link" (click)="closeAllMenus()">
+              MASTERCLASSES
+            </a>
+            <span class="nav-underline"></span>
+          </div>
+
+          <div class="nav-item">
+            <a routerLink="/" fragment="upcoming-batches" class="nav-link" (click)="closeAllMenus()">
+              BATCHES
+            </a>
+            <span class="nav-underline"></span>
+          </div>
+
+          <div class="nav-item">
+            <a routerLink="/placements" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
+              PLACEMENTS
+            </a>
+            <span class="nav-underline"></span>
           </div>
 
           <div class="nav-item">
@@ -138,36 +231,33 @@ import { CourseSummary } from '../../../shared/models/public.models';
             <span class="nav-underline"></span>
           </div>
 
-          <div class="nav-item">
-            <a routerLink="/certificate" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
-              CERTIFICATE
+          @if (auth.isAuthenticated() && auth.isStudent()) {
+            <a routerLink="/student/dashboard" class="sc-btn sc-btn--primary mobile-cta" (click)="closeAllMenus()">
+              Student Dashboard
             </a>
-            <span class="nav-underline"></span>
-          </div>
-
-          <div class="nav-item">
-            <a routerLink="/" fragment="upcoming-batches" class="nav-link" (click)="closeAllMenus()">
-              UPCOMING BATCHES
+          } @else {
+            <a routerLink="/login" class="mobile-login-link" (click)="closeAllMenus()">
+              Student Login
             </a>
-            <span class="nav-underline"></span>
-          </div>
+          }
 
-          <div class="nav-item">
-            <a routerLink="/placements" class="nav-link" routerLinkActive="is-active" (click)="closeAllMenus()">
-              PLACEMENTS
-            </a>
-            <span class="nav-underline"></span>
-          </div>
-
-          <button type="button" class="sc-btn sc-btn--primary mobile-cta" (click)="openEnquiry()">
-            Get Free Consultancy
+          <button type="button" class="sc-btn sc-btn--accent mobile-cta" (click)="openEnquiry()">
+            Book Free Demo
           </button>
         </nav>
 
         <!-- Right CTA + Mobile Toggle -->
         <div class="nav-right">
-          <button type="button" class="sc-btn sc-btn--primary nav-cta" (click)="openEnquiry()">
-            Get Free Consultancy
+          @if (auth.isAuthenticated() && auth.isStudent()) {
+            <a routerLink="/student/dashboard" class="portal-btn" (click)="closeAllMenus()">
+              My Dashboard
+            </a>
+          } @else {
+            <a routerLink="/login" class="login-btn" (click)="closeAllMenus()">Student Login</a>
+          }
+
+          <button type="button" class="sc-btn sc-btn--accent nav-cta" (click)="openEnquiry()">
+            Book Free Demo
           </button>
 
           <button
@@ -210,7 +300,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
       left: 0;
       bottom: 0;
       height: 2.5px;
-      background: linear-gradient(90deg, #2563eb 0%, #7c3aed 55%, #06b6d4 100%);
+      background: linear-gradient(90deg, #1d4ed8 0%, #f59e0b 100%);
       transition: width 0.08s linear;
       pointer-events: none;
     }
@@ -218,8 +308,8 @@ import { CourseSummary } from '../../../shared/models/public.models';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 78px;
-      gap: 16px;
+      height: 74px;
+      gap: 14px;
     }
     .brand {
       display: flex;
@@ -228,7 +318,21 @@ import { CourseSummary } from '../../../shared/models/public.models';
       flex-shrink: 0;
     }
     .brand-mark {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      display: block;
       transition: transform 0.25s ease;
+    }
+    .drawer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .drawer-brand img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
     }
     .brand:hover .brand-mark {
       transform: scale(1.05);
@@ -256,7 +360,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 20px;
+      gap: 14px;
       flex: 1;
     }
     .nav-item {
@@ -270,7 +374,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
       background: none;
       border: none;
       font-family: inherit;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       font-weight: 700;
       letter-spacing: 0.03em;
       color: var(--sc-navy);
@@ -335,39 +439,41 @@ import { CourseSummary } from '../../../shared/models/public.models';
       to { opacity: 1; transform: translateY(0); }
     }
     .mega-menu {
-      left: -120px;
-      width: min(860px, calc(100vw - 40px));
+      left: -140px;
+      width: min(900px, calc(100vw - 40px));
       flex-direction: row;
       padding: 0;
       overflow: hidden;
-      border-radius: 18px;
+      border-radius: 20px;
+      box-shadow: 0 28px 60px -16px rgba(7, 23, 56, 0.24);
     }
     .mega-domains {
-      width: 245px;
+      width: 255px;
       flex-shrink: 0;
       padding: 20px 14px;
       border-right: 1px solid var(--sc-border);
-      background: #fbfdff;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
     .mega-heading {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.05rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      color: var(--sc-navy);
-      padding: 0 10px 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sc-slate-500);
+      padding: 0 12px 6px;
     }
     .domain-tab {
       width: 100%;
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       padding: 11px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-family: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--sc-slate-700);
       display: flex;
       align-items: center;
@@ -375,103 +481,162 @@ import { CourseSummary } from '../../../shared/models/public.models';
       gap: 8px;
       text-align: left;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: all 0.16s ease;
     }
     .domain-tab:hover,
     .domain-tab.active {
-      background: #eff6ff;
+      background: #ffffff;
+      border-color: #dbeafe;
       color: var(--sc-primary);
+      box-shadow: 0 6px 16px -10px rgba(29, 78, 216, 0.35);
     }
     .domain-chev {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       line-height: 1;
     }
     .mega-all-link {
       margin-top: auto;
-      padding: 12px 10px 4px;
-      font-size: 0.88rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eff6ff;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--sc-primary);
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+    }
+    .mega-all-link:hover {
+      background: #dbeafe;
+    }
+    .mega-panel-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      min-width: 0;
     }
     .mega-panel {
       flex: 1;
-      padding: 22px 24px;
-      background: #fff;
-      max-height: 460px;
+      padding: 20px 22px;
+      max-height: 410px;
       overflow-y: auto;
+    }
+    .mega-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
     }
     .mega-panel-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 1.18rem;
+      font-size: 1.12rem;
       font-weight: 800;
       color: var(--sc-navy);
-      margin-bottom: 16px;
+    }
+    .mega-mode-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #059669;
     }
     .mega-cards-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 11px;
     }
     .mega-card {
       border: 1px solid var(--sc-border);
       border-radius: 14px;
-      padding: 13px 14px;
+      padding: 12px 13px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
       background: #fff;
       transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
     }
     .mega-card:hover {
       border-color: #93c5fd;
-      box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 12px 24px -12px rgba(29, 78, 216, 0.28);
       transform: translateY(-2px);
+    }
+    .mega-card--overview {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border-color: #dbeafe;
     }
     .mega-card-text {
       display: flex;
       flex-direction: column;
       gap: 3px;
       min-width: 0;
+      flex: 1;
     }
     .mega-card-text strong {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--sc-navy);
       line-height: 1.25;
     }
-    .mega-sub {
-      font-size: 0.77rem;
-      font-weight: 500;
-      color: var(--sc-primary);
-      line-height: 1.3;
-    }
-    .mega-card-text small {
-      font-size: 0.76rem;
+    .mega-meta {
+      font-size: 0.74rem;
       font-weight: 600;
       color: var(--sc-slate-500);
-      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .mega-go {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--sc-slate-400);
+      transition: transform 0.16s ease, color 0.16s ease;
+    }
+    .mega-card:hover .mega-go {
+      color: var(--sc-primary);
+      transform: translate(2px, -2px);
     }
     .mega-thumb {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
-      font-size: 1.45rem;
     }
-    .mega-thumb--blue {
-      background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+    .mega-thumb--navy { background: #e2e8f0; color: #0a2463; }
+    .mega-thumb--blue { background: #eff6ff; color: #1d4ed8; }
+    .mega-thumb--purple { background: #f3e8ff; color: #6d28d9; }
+    .mega-thumb--green { background: #ecfdf5; color: #059669; }
+    .mega-thumb--amber { background: #fef3c7; color: #b45309; }
+    .mega-footer {
+      padding: 12px 22px;
+      border-top: 1px solid var(--sc-border);
+      background: #fffbeb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--sc-navy);
     }
-    .mega-thumb--purple {
-      background: linear-gradient(135deg, #6d28d9 0%, #a78bfa 100%);
+    .mega-consult-btn {
+      border: none;
+      background: #0a2463;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
     }
-    .mega-thumb--green {
-      background: linear-gradient(135deg, #059669 0%, #34d399 100%);
+    .mega-consult-btn:hover {
+      background: #1d4ed8;
     }
     .nav-right {
       display: flex;
@@ -484,6 +649,31 @@ import { CourseSummary } from '../../../shared/models/public.models';
       font-size: 0.84rem;
       white-space: nowrap;
       min-height: 40px;
+    }
+    .login-btn,
+    .portal-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1.5px solid #cbd5e1;
+      color: var(--sc-navy);
+      background: #fff;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .login-btn:hover,
+    .portal-btn:hover {
+      border-color: var(--sc-primary);
+      color: var(--sc-primary);
+    }
+    .portal-btn {
+      background: var(--sc-primary-soft);
+      border-color: #93c5fd;
+      color: var(--sc-primary);
+    }
+    .mobile-login-link {
+      display: none;
     }
     .mobile-cta,
     .mobile-drawer-head,
@@ -519,8 +709,20 @@ import { CourseSummary } from '../../../shared/models/public.models';
       .mobile-toggle {
         display: flex;
       }
-      .nav-cta {
+      .nav-cta,
+      .login-btn,
+      .portal-btn {
         display: none;
+      }
+      .mobile-login-link {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 9px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: var(--sc-primary);
+        background: var(--sc-primary-soft);
+        margin-top: 6px;
       }
       .mobile-backdrop {
         display: block;
@@ -637,6 +839,7 @@ import { CourseSummary } from '../../../shared/models/public.models';
 export class NavbarComponent implements OnInit, OnDestroy {
   private readonly api = inject(PublicApiService);
   private readonly modal = inject(EnquiryModalService);
+  readonly auth = inject(AuthService);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private closeTimer?: ReturnType<typeof setTimeout>;
 
@@ -749,6 +952,19 @@ export class NavbarComponent implements OnInit, OnDestroy {
   openEnquiry(): void {
     this.closeAllMenus();
     this.modal.open();
+  }
+
+  getCourseIconKind(course: CourseSummary): string {
+    const slug = course.slug.toLowerCase();
+    if (slug.includes('data-analytics')) return 'sparkles';
+    if (slug.includes('data-science')) return 'nodes';
+    if (slug.includes('business-analytics')) return 'trend';
+    if (slug.includes('financial') || slug.includes('sap') || slug.includes('tally')) return 'finance';
+    if (slug.includes('machine-learning')) return 'chip';
+    if (slug.includes('marketing')) return 'growth';
+    if (slug.includes('design') || slug.includes('ui')) return 'design';
+    if (slug.includes('aws') || slug.includes('cloud')) return 'cloud';
+    return 'cap';
   }
 
   private clearCloseTimer(): void {

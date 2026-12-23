@@ -28,6 +28,7 @@
               "src/assets",
               "src/robots.txt",
               "src/sitemap.xml",
+              "src/llms.txt",
               "src/_redirects"
             ],
             "styles": ["src/styles.scss"],
@@ -73,6 +74,9 @@
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "skillcure-frontend:build:production"
@@ -96,5 +100,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "dd3fa0ff-7e64-47c1-aa44-4a87a1a45203"
   }
 }

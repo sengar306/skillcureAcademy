@@ -1,9 +1,46 @@
 import { Routes } from '@angular/router';
+import { guestRedirectGuard, staffAuthGuard, studentAuthGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: '',
     loadComponent: () => import('./features/public/home/home.component').then((m) => m.HomeComponent)
+  },
+  {
+    path: 'login',
+    canActivate: [guestRedirectGuard],
+    loadComponent: () =>
+      import('./features/auth/student-login/student-login.component').then((m) => m.StudentLoginComponent)
+  },
+  {
+    path: 'student/onboarding',
+    canActivate: [studentAuthGuard],
+    loadComponent: () =>
+      import('./features/student/onboarding/student-onboarding.component').then((m) => m.StudentOnboardingComponent)
+  },
+  {
+    path: 'student/dashboard',
+    canActivate: [studentAuthGuard],
+    loadComponent: () =>
+      import('./features/student/dashboard/student-dashboard.component').then((m) => m.StudentDashboardComponent)
+  },
+  {
+    path: 'admin/login',
+    canActivate: [guestRedirectGuard],
+    loadComponent: () =>
+      import('./features/auth/staff-login/staff-login.component').then((m) => m.StaffLoginComponent)
+  },
+  {
+    path: 'admin/dashboard',
+    canActivate: [staffAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/dashboard/staff-dashboard.component').then((m) => m.StaffDashboardComponent)
+  },
+  {
+    path: 'admin/crm',
+    canActivate: [staffAuthGuard],
+    loadComponent: () =>
+      import('./features/admin/dashboard/staff-dashboard.component').then((m) => m.StaffDashboardComponent)
   },
   {
     path: 'about',

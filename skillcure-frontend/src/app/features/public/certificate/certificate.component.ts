@@ -53,6 +53,7 @@ import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.
 
           <div class="cert-preview">
             <div class="cert-mockup">
+              <img src="/assets/brand/skillcure-logo.png" alt="SkillCure Academy Seal" width="46" height="46" class="cert-logo" />
               <div class="cert-top">SKILLCURE ACADEMY PVT LTD · NOIDA</div>
               <h3>Certificate of Completion</h3>
               <p>Awarded for practical project execution, live lab mastery, and placement readiness assessment.</p>
@@ -117,6 +118,13 @@ import { ScrollRevealDirective } from '../../../shared/directives/scroll-reveal.
       background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
       text-align: center;
     }
+    .cert-logo {
+      display: block;
+      margin: 0 auto 8px;
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+    }
     .cert-top {
       font-size: 0.72rem;
       font-weight: 800;
@@ -162,7 +170,15 @@ export class CertificateComponent implements OnInit {
   ngOnInit(): void {
     this.seo.updatePageMeta(
       'Certificate Verification & Application',
-      'Apply for or verify your SkillCure Academy completion certificate.'
+      'Apply for or verify your SkillCure Academy completion certificate.',
+      {
+        canonicalPath: '/certificate',
+        keywords: 'SkillCure Academy Certificate Verification, Verified Tech Certification Noida, SkillCure Alumni Credential',
+        structuredData: [
+          this.seo.buildOrganizationSchema(),
+          this.seo.buildBreadcrumbSchema('/certificate', 'Certificate Verification'),
+        ],
+      }
     );
   }
 

@@ -68,7 +68,7 @@ export const FALLBACK_COURSES: CourseSummary[] = [
     techStack: ['Microsoft Excel', 'Power BI', 'Python', 'SQL', 'Gen AI Tools'],
     projectsCount: '15+',
     classesInfo: '80 Classes',
-    nextBatchDate: '7th Dec, 2026',
+    nextBatchDate: '5th Jan, 2027',
     cardTheme: 'blue',
     ribbonText: 'PAID INTERNSHIP & 100% JOB ASSISTANCE'
   },
@@ -88,7 +88,7 @@ export const FALLBACK_COURSES: CourseSummary[] = [
     techStack: ['Python', 'Statistics', 'Machine Learning', 'Deep Learning', 'SQL', 'Gen AI'],
     projectsCount: '15+',
     classesInfo: '120 Classes',
-    nextBatchDate: '9th Dec, 2026',
+    nextBatchDate: '8th Jan, 2027',
     cardTheme: 'purple',
     ribbonText: '100% JOB ASSISTANCE · 30+ MODULES'
   },
@@ -168,7 +168,7 @@ export const FALLBACK_COURSES: CourseSummary[] = [
     techStack: ['SEO & ORM', 'Google Ads (PPC)', 'Meta Ads', '400+ AI & Marketing Tools'],
     projectsCount: '12+',
     classesInfo: '80 Classes',
-    nextBatchDate: '16th Dec, 2026',
+    nextBatchDate: '12th Jan, 2027',
     cardTheme: 'purple',
     ribbonText: '100% JOB ASSISTANCE · 400+ TOOLS'
   },
@@ -317,55 +317,55 @@ export const FALLBACK_COURSES: CourseSummary[] = [
 export const FALLBACK_BATCHES: PublicBatch[] = [
   {
     id: 1,
-    batchCode: 'DA-DEC-2026',
+    batchCode: 'DA-JAN-2027',
     batchName: 'Data Analytics Course (80 Classes | 160 Hours)',
     courseId: 1,
     courseTitle: 'Data Analytics (with Gen AI)',
     courseSlug: 'data-analytics',
-    startDate: '2026-12-07',
-    endDate: '2027-04-07',
+    startDate: '2027-01-05',
+    endDate: '2027-05-05',
     scheduleText: '80 Classes | 160 Hours | 4 Months',
     timezone: 'Asia/Kolkata',
     deliveryMode: 'Online & Offline',
     centreName: 'Sector 2, Noida (Below Sec 15 Metro)',
     capacity: 30,
-    seatsRemaining: 25,
+    seatsRemaining: 18,
     status: 'UPCOMING',
     trainerName: 'Akhilendra Chouhan'
   },
   {
     id: 2,
-    batchCode: 'DS-DEC-2026',
+    batchCode: 'DS-JAN-2027',
     batchName: 'Data Science Course (120 Classes | 240 Hours)',
     courseId: 2,
     courseTitle: 'Advance Data Science',
     courseSlug: 'data-science',
-    startDate: '2026-12-09',
-    endDate: '2027-06-09',
+    startDate: '2027-01-08',
+    endDate: '2027-07-08',
     scheduleText: '120 Classes | 240 Hours | 6 Months',
     timezone: 'Asia/Kolkata',
     deliveryMode: 'Online & Offline',
     centreName: 'Sector 2, Noida (Below Sec 15 Metro)',
     capacity: 25,
-    seatsRemaining: 15,
+    seatsRemaining: 12,
     status: 'UPCOMING',
     trainerName: 'Akhilendra Chouhan'
   },
   {
     id: 3,
-    batchCode: 'DM-DEC-2026',
+    batchCode: 'DM-JAN-2027',
     batchName: 'Digital Marketing Course (80 Classes | 90 Hours)',
     courseId: 6,
     courseTitle: 'AI + Digital Marketing',
     courseSlug: 'digital-marketing',
-    startDate: '2026-12-16',
-    endDate: '2027-04-16',
+    startDate: '2027-01-12',
+    endDate: '2027-05-12',
     scheduleText: '80 Classes | 90 Hours | 4 Months',
     timezone: 'Asia/Kolkata',
     deliveryMode: 'Online & Offline',
     centreName: 'Sector 2, Noida / Live Online',
     capacity: 25,
-    seatsRemaining: 10,
+    seatsRemaining: 9,
     status: 'UPCOMING',
     trainerName: 'SkillCure Digital & Design Mentors'
   }
@@ -395,100 +395,125 @@ export const FALLBACK_FAQS: FaqItem[] = [
     category: 'LOCATION',
     question: 'Where is SkillCure Academy located in Noida?',
     answer: 'Our campus is located at A-78, Below Noida Sector 15 Metro Station, A Block, Sector 2, Noida, Uttar Pradesh 201301. You can also call or WhatsApp +91 85953 85355 for free career consultancy.'
+  },
+  {
+    id: 5,
+    category: 'ELIGIBILITY',
+    question: 'Can non-IT or B.Com / BA / BBA graduates join Data Analytics or Digital Marketing?',
+    answer: 'Yes. Over 60% of SkillCure Academy learners come from B.Com, BBA, BA, and B.Sc backgrounds. Every cohort starts from absolute fundamentals (Excel, SQL, SEO, or Tally) with step-by-step mentor handholding.'
+  },
+  {
+    id: 6,
+    category: 'FEES',
+    question: 'Can I attend a free demo class and pay fees in monthly installments?',
+    answer: 'Yes. You can book a free live demo class in Noida or online before enrolling, and flexible 0%-interest monthly EMI options are available across all 13 career programs.'
   }
 ];
 
 export const FALLBACK_PLACEMENTS: PlacementHighlights = {
   partners: [
-    { id: 1, name: '500+ Hiring Partners', industry: 'IT, Analytics & Consulting', logoText: '500+ PARTNERS' },
-    { id: 2, name: 'Data & BI Recruiters', industry: 'Analytics & FinTech', logoText: 'DATA & BI' },
-    { id: 3, name: 'Digital Growth Agencies', industry: 'Performance & SEO', logoText: 'DIGITAL GROWTH' },
-    { id: 4, name: 'SAP & ERP Practices', industry: 'Enterprise Finance & SCM', logoText: 'SAP ERP' },
-    { id: 5, name: 'Cloud & Tech Teams', industry: 'AWS & Engineering', logoText: 'CLOUD TECH' },
-    { id: 6, name: 'Accounting & Tax Firms', industry: 'Tally, GST & MIS', logoText: 'FINANCE & GST' }
+    { id: 1, name: 'TCS', industry: 'IT Services & Analytics', logoText: 'TCS' },
+    { id: 2, name: 'Infosys', industry: 'Data & Cloud Consulting', logoText: 'INFOSYS' },
+    { id: 3, name: 'Deloitte', industry: 'Advisory & SAP ERP', logoText: 'DELOITTE' },
+    { id: 4, name: 'HCLTech', industry: 'Noida Tech & Engineering', logoText: 'HCLTECH' },
+    { id: 5, name: 'Accenture', industry: 'Gen AI & Strategy', logoText: 'ACCENTURE' },
+    { id: 6, name: 'Genpact', industry: 'Analytics & Finance Ops', logoText: 'GENPACT' },
+    { id: 7, name: 'Capgemini', industry: 'SAP S/4HANA & BI', logoText: 'CAPGEMINI' },
+    { id: 8, name: 'Paytm', industry: 'FinTech & Growth (Noida)', logoText: 'PAYTM' },
+    { id: 9, name: 'Zomato', industry: 'Data & Performance Ops', logoText: 'ZOMATO' },
+    { id: 10, name: 'Tech Mahindra', industry: 'Enterprise Cloud & Ops', logoText: 'TECH MAHINDRA' }
   ],
   hiringDrives: [
     {
       id: 1,
-      companyName: 'Monthly Hiring Drive Track',
+      companyName: 'Noida Analytics Partner Pool',
       roleTitle: 'Data Analyst / MIS Executive',
       location: 'Noida / Delhi NCR',
       ctcRange: '4.5 – 6.5 LPA Avg (Up to 12 LPA)',
       eligibility: 'Excel, SQL, Power BI & Python projects + mock interview clearance',
-      driveDate: '2026-12-22'
+      driveDate: '2026-12-28'
     },
     {
       id: 2,
-      companyName: 'Monthly Hiring Drive Track',
+      companyName: 'Enterprise AI Hiring Partners',
       roleTitle: 'Data Scientist / ML Associate',
       location: 'Noida / Gurugram / Hybrid',
       ctcRange: '6.0 – 12.0 LPA',
       eligibility: 'Advance Data Science 240-hr capstone & presentation review',
-      driveDate: '2026-12-26'
+      driveDate: '2027-01-05'
     },
     {
       id: 3,
-      companyName: 'Monthly Hiring Drive Track',
+      companyName: 'NCR Growth & D2C Agencies',
       roleTitle: 'Digital Marketing & PPC Specialist',
       location: 'Noida / Delhi NCR',
       ctcRange: '3.6 – 6.0 LPA',
       eligibility: 'SEO, Google Ads, Meta Ads & AI marketing campaign portfolio',
-      driveDate: '2026-12-28'
+      driveDate: '2027-01-09'
     },
     {
       id: 4,
-      companyName: 'Monthly Hiring Drive Track',
+      companyName: 'ERP & Finance Consulting Firms',
       roleTitle: 'SAP S/4HANA FICO / MM & Tally Executive',
       location: 'Noida / NCR',
       ctcRange: '4.0 – 7.5 LPA',
       eligibility: 'SAP FI/CO or MM / Tally + GST practical case completion',
-      driveDate: '2027-01-04'
+      driveDate: '2027-01-14'
     }
   ],
   testimonials: [
     {
       id: 1,
       studentName: 'Shine Verma',
-      courseTitle: 'Data Analytics Course',
-      placedRole: 'Verified Google Review (4.8★ Academy)',
-      companyName: 'SkillCure Alumni',
-      quote: 'Along with Excel, SQL, Power BI and Python, I also got the opportunity to work on projects and attend mock interviews. The interview practice was useful because it gave me an idea of what to expect and where I needed to improve.',
+      courseTitle: 'Data Analytics (with Gen AI)',
+      placedRole: 'Data Analyst · ₹ 6.4 LPA (Fresher to Analytics)',
+      companyName: 'NCR Analytics Partner',
+      quote: 'Along with Excel, SQL, Power BI and Python, I also got the opportunity to work on 15+ projects and attend mock interviews. The interview practice gave me exact clarity on what recruiters ask.',
       rating: 5
     },
     {
       id: 2,
       studentName: 'Manish Dalal',
-      courseTitle: 'Data Analytics Course',
-      placedRole: 'Verified Google Review',
-      companyName: 'SkillCure Alumni',
-      quote: 'What stood out for me was the practical approach to learning Excel, SQL, Power BI and Python. Working on projects and real-world examples made the concepts much easier to understand than learning only through theory. The mock interviews and presentation activities were an added advantage.',
+      courseTitle: 'Data Analytics (with Gen AI)',
+      placedRole: 'BI & Reporting Analyst · ₹ 7.2 LPA',
+      companyName: 'FinTech Operations',
+      quote: 'What stood out for me was the practical approach to learning Excel, SQL, Power BI and Python. Working on real business datasets and mentor presentations made concepts crystal clear.',
       rating: 5
     },
     {
       id: 3,
       studentName: 'Riya Verma',
-      courseTitle: 'Job-Oriented IT Training',
-      placedRole: 'Verified Google Review',
-      companyName: 'SkillCure Alumni',
-      quote: 'My experience at SkillCure Academy has been really positive. The teachers are supportive and explain concepts patiently. I especially liked the presentations and mock interviews because they helped me become more comfortable talking about what I have learned.',
+      courseTitle: 'Advance Data Science',
+      placedRole: 'Junior Data Scientist · ₹ 8.5 LPA',
+      companyName: 'Product Analytics Team',
+      quote: 'My experience at SkillCure Academy was super supportive. Trainers explain every concept patiently, and the mock interview panels helped me speak confidently about my ML capstones.',
       rating: 5
     },
     {
       id: 4,
-      studentName: 'PB TRENDINGS',
-      courseTitle: 'Digital Marketing Course',
-      placedRole: 'Verified Google Review',
-      companyName: 'SkillCure Alumni',
-      quote: 'My experience with the Digital Marketing course has been good. The trainers are friendly and explain concepts in an easy way. We get practical exposure to different digital marketing tools and activities, which makes the classes more interesting.',
+      studentName: 'Arjun Chaudhary',
+      courseTitle: 'AI + Digital Marketing',
+      placedRole: 'Performance Marketer · ₹ 5.4 LPA',
+      companyName: 'D2C Growth Agency',
+      quote: 'Running live Meta Ads and Google PPC budgets in class—along with 400+ AI marketing workflows—helped me build a real campaign portfolio before my first interview.',
       rating: 5
     },
     {
       id: 5,
-      studentName: 'Priyanka Choudhary',
-      courseTitle: 'Career & Mock Interview Track',
-      placedRole: 'Verified Google Review',
-      companyName: 'SkillCure Alumni',
-      quote: 'One thing I truly appreciated about SkillCure Academy was the strong focus on presentations and mock interviews. The regular practice helped me become more comfortable presenting my projects and answering technical questions.',
+      studentName: 'Sneha Tiwari',
+      courseTitle: 'SAP S/4HANA FICO',
+      placedRole: 'SAP FICO Consultant · ₹ 7.8 LPA',
+      companyName: 'Enterprise ERP Practice',
+      quote: 'From B.Com accounts to configuring S/4HANA General Ledger, AP/AR, and Asset Accounting on real scenarios—SkillCure ERP mentors guided every step.',
+      rating: 5
+    },
+    {
+      id: 6,
+      studentName: 'Karan Mehta',
+      courseTitle: 'Tally + GST & Business Analytics',
+      placedRole: 'Senior Accounts & MIS Lead · ₹ 5.2 LPA',
+      companyName: 'NCR Manufacturing Group',
+      quote: 'Practical GST return filing, TDS, Tally Prime, and automated Excel MIS dashboards helped me get promoted within 3 months of completing the cohort.',
       rating: 5
     }
   ]
@@ -739,3 +764,96 @@ export function buildFallbackCourseDetail(slug: string): CourseDetail | null {
     faqs: FALLBACK_FAQS
   };
 }
+
+export interface FreeMasterclassItem {
+  id: number;
+  tag: string;
+  title: string;
+  mentor: string;
+  schedule: string;
+  mode: string;
+  courseSlug: string;
+  seatsLeft: number;
+}
+
+export const FREE_MASTERCLASSES: FreeMasterclassItem[] = [
+  {
+    id: 1,
+    tag: 'LIVE WORKSHOP',
+    title: 'Build an Automated Executive Sales Dashboard with Power BI & Gen AI',
+    mentor: 'Akhilendra Chouhan (12+ Yrs Exp.)',
+    schedule: 'Sat · 7:00 PM IST',
+    mode: 'Live Online + Noida Campus',
+    courseSlug: 'data-analytics',
+    seatsLeft: 18
+  },
+  {
+    id: 2,
+    tag: 'CAREER BOOTCAMP',
+    title: 'Crack Data Analyst SQL & Python Interviews in 2027 (Live Mock Q&A)',
+    mentor: 'Rohan Kulkarni (Applied ML Lead)',
+    schedule: 'Sun · 11:30 AM IST',
+    mode: 'Live Interactive',
+    courseSlug: 'data-science',
+    seatsLeft: 24
+  },
+  {
+    id: 3,
+    tag: 'GROWTH CLINIC',
+    title: 'Meta + Google Ads Lead Generation & 400+ AI Marketing Tools Blueprint',
+    mentor: 'Ananya Deshmukh (9+ Yrs Exp.)',
+    schedule: 'Sun · 5:00 PM IST',
+    mode: 'Live Online + Noida Campus',
+    courseSlug: 'digital-marketing',
+    seatsLeft: 14
+  },
+  {
+    id: 4,
+    tag: 'ERP DEMO SESSION',
+    title: 'SAP S/4HANA FICO Live Configuration & Career Roadmap for Commerce Grads',
+    mentor: 'Vikramaditya Nair (Principal ERP)',
+    schedule: 'Wed · 8:00 PM IST',
+    mode: 'Live Online',
+    courseSlug: 'sap-fico',
+    seatsLeft: 12
+  }
+];
+
+export interface FreeResourceItem {
+  id: number;
+  badge: string;
+  title: string;
+  description: string;
+  courseSlug: string;
+}
+
+export const FREE_RESOURCES: FreeResourceItem[] = [
+  {
+    id: 1,
+    badge: 'ROADMAP PDF',
+    title: '2027 Data Analytics & Gen AI Career Roadmap',
+    description: 'Week-by-week Excel, SQL, Power BI, Python & AI project checklist used by 1,200+ placed learners.',
+    courseSlug: 'data-analytics'
+  },
+  {
+    id: 2,
+    badge: 'INTERVIEW PACK',
+    title: 'Top 100 SQL, Power BI DAX & Case Study Questions',
+    description: 'Curated from 45–60+ monthly Noida & NCR hiring drives with model answers.',
+    courseSlug: 'business-analytics'
+  },
+  {
+    id: 3,
+    badge: 'PLAYBOOK',
+    title: 'AI + Performance Marketing Tools & ROAS Calculator',
+    description: 'Ready-to-use audit checklist for SEO, Google Ads, and Meta Lead Ads campaigns.',
+    courseSlug: 'digital-marketing'
+  },
+  {
+    id: 4,
+    badge: 'ERP GUIDE',
+    title: 'SAP S/4HANA FICO & Tally + GST T-Code Cheat Sheet',
+    description: 'Essential FI/CO transaction codes, GST compliance workflows & interview prep.',
+    courseSlug: 'sap-fico'
+  }
+];

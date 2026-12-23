@@ -139,7 +139,19 @@ export class PolicyComponent implements OnInit {
       const key = (d['policyKey'] as string) || 'privacy';
       const selected = POLICIES[key] ?? POLICIES['privacy'];
       this.doc.set(selected);
-      this.seo.updatePageMeta(selected.title, selected.sections[0].body);
+      const pathMap: Record<string, string> = {
+        privacy: '/privacy-policy',
+        refund: '/refund-policy',
+        terms: '/terms-and-conditions',
+      };
+      const canonicalPath = pathMap[key] ?? '/privacy-policy';
+      this.seo.updatePageMeta(selected.title, selected.sections[0].body, {
+        canonicalPath,
+        structuredData: [
+          this.seo.buildOrganizationSchema(),
+          this.seo.buildBreadcrumbSchema(canonicalPath, selected.title),
+        ],
+      });
     });
   }
 }

@@ -1,0 +1,43 @@
+# SkillCure Academy
+
+> SkillCure Academy is a Govt. of India registered, cohort-based career coaching institute in Noida (Sector 2, below Sector 15 Metro Station) and Live Online across India. Rated 4.8★ (164+ Google reviews), it delivers job-ready training in Data Analytics with Gen AI, Advance Data Science, AI + Digital Marketing, SAP S/4HANA FICO & MM, Tally + GST, Graphic Designing, Video Editing, and AWS Cloud.
+
+## Key Institutional Facts (GEO Summary)
+- **Legal Name:** SkillCure Academy Pvt Ltd
+- **Campus Location:** A-78, Below Noida Sector 15 Metro Station, A Block, Sector 2, Noida, Uttar Pradesh 201301, India (Coordinates: 28.5855° N, 77.3114° E)
+- **Hours:** Monday – Saturday, 9:30 AM – 7:00 PM IST
+- **Service Areas:** Noida, Greater Noida, Delhi, Gurugram, Ghaziabad (Offline & Hybrid) and Pan-India (Live Interactive Online)
+- **Delivery Model:** Live mentor-led cohorts, 1-year LMS recording access, unlimited live backup classes, 15+ industrial capstone projects, mock technical/HR interviews, and 100% job assistance
+- **Placement Outcomes:** 1,200+ learners placed · ₹6.5 LPA average package · ₹12 LPA highest offer · 45–60+ monthly hiring drives · 500+ hiring partners (including learners placed across analytics, ERP, cloud, and digital growth roles)
+- **Phone / WhatsApp:** +91-8595385355
+- **Email:** Skillcureacademy@gmail.com
+- **Website:** https://skillcureacademy.com/
+
+## Career Programs Offered (13 Courses)
+- [Data Analytics (with Gen AI)](https://skillcureacademy.com/courses/data-analytics): 4 months (80 classes, 160 hours), Excel, SQL, Power BI, Python, 100+ AI tools, 15+ industrial projects, paid internship & 100% job assistance.
+- [Advance Data Science](https://skillcureacademy.com/courses/data-science): 6 months (120 classes, 240 hours, 30+ modules), Statistics, Python, SQL, Machine Learning, Deep Learning, Gen AI.
+- [Business Analytics](https://skillcureacademy.com/courses/business-analytics): 3 months, Advanced Excel + VBA/Macros, Power BI with DAX, SQL Server E-R modeling.
+- [Financial Analytics](https://skillcureacademy.com/courses/financial-analytics): 3 months, Financial statement modeling, Excel & Power BI KPI forecasting.
+- [Machine Learning](https://skillcureacademy.com/courses/machine-learning): 4 months, Python, feature engineering, supervised & unsupervised ML, NLP & AI workflows.
+- [AI + Digital Marketing](https://skillcureacademy.com/courses/digital-marketing): 4 months (80 classes, 90 hours, 400+ tools), SEO, Google Ads (PPC), Meta Ads, Social Media, Email & Affiliate Marketing, ORM.
+- [Graphic Designing](https://skillcureacademy.com/courses/graphic-designing): 3 months (50+ tools), Adobe Photoshop, Illustrator, InDesign & commercial portfolio.
+- [Video Editing](https://skillcureacademy.com/courses/video-editing): 3 months, commercial video editing, motion graphics, color grading & creator reels.
+- [SAP S/4HANA FICO](https://skillcureacademy.com/courses/sap-fico): 3.5 months, Enterprise Structure, General Ledger, AP, AR, Asset Accounting, Controlling & Financial Reporting.
+- [SAP S/4HANA MM](https://skillcureacademy.com/courses/sap-mm): 3–4 months, Material & Vendor Master, Procurement Cycle, Inventory Management & Invoice Verification.
+- [Tally + GST](https://skillcureacademy.com/courses/tally-gst): 2–3 months (70+ modules), Accounting, GST filing, TDS, Payroll, Tally Prime & MIS Reporting.
+- [AWS Cloud Course](https://skillcureacademy.com/courses/aws): 3.5 months, EC2, VPC, S3, IAM, RDS & deployment best practices.
+- [English Spoken & Personality Development](https://skillcureacademy.com/courses/english-spoken-personality-development): 6–8 weeks, spoken fluency, presentations & HR interview confidence.
+
+## Frequently Asked Questions (Direct Citations)
+- **Where is SkillCure Academy located?** A-78, Below Noida Sector 15 Metro Station (Blue Line), A Block, Sector 2, Noida, UP 201301 — a 1-minute walk from the metro station.
+- **Are classes available both online and offline?** Yes. Learners can join classroom labs in Noida Sector 2 or interactive live online cohorts from anywhere in India, with 1-year backup recordings and unlimited repeat backup sessions.
+- **Does SkillCure Academy provide free demo classes and EMI options?** Yes. Prospective students can book a free live demo class and avail 0%-interest monthly EMI options across all 13 programs.
+- **What placement assistance is provided?** 1 year of post-course placement support including ATS resume building, live project presentations, mock technical & HR interviews, and 45–60+ monthly hiring drives.
+
+## Key Pages
+- [Homepage](https://skillcureacademy.com/)
+- [All Programs Catalog](https://skillcureacademy.com/courses)
+- [Placement Highlights & Hiring Drives](https://skillcureacademy.com/placements)
+- [About Founders & Mentors](https://skillcureacademy.com/about)
+- [Certificate Verification](https://skillcureacademy.com/certificate)
+- [Contact & Noida Campus Map](https://skillcureacademy.com/contact)

@@ -226,18 +226,31 @@ export class CourseListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.seo.updatePageMeta(
-      'All Courses',
-      'Browse SkillCure Academy courses across Data Analytics, Data Science, AI + Digital Marketing, SAP S/4HANA FICO & MM, Tally + GST, and Design.'
-    );
     this.api.getCategories().subscribe((d) => this.categories.set(d));
-    this.api.getCourses().subscribe((d) => this.courses.set(d));
+    this.api.getCourses().subscribe((d) => {
+      this.courses.set(d);
+      this.seo.updatePageMeta(
+        'All Courses',
+        'Browse SkillCure Academy cohort courses across Data Analytics, Data Science, AI & Digital Marketing, SAP S/4HANA FICO & MM, Tally + GST, and Full Stack Engineering in Noida & Online.',
+        {
+          canonicalPath: '/courses',
+          keywords: 'SkillCure Courses, Data Analytics Course Noida, Data Science Cohort Delhi NCR, SAP S/4HANA FICO Training, AI Digital Marketing Course, AWS Cloud Course',
+          structuredData: [
+            this.seo.buildOrganizationSchema(),
+            this.seo.buildBreadcrumbSchema('/courses', 'Courses'),
+            this.seo.buildCourseListSchema(d),
+          ],
+        }
+      );
+    });
 
     this.route.queryParamMap.subscribe((params) => {
       const cat = params.get('category');
       const mode = params.get('mode');
+      const q = params.get('q');
       if (cat !== null) this.selectedCategory.set(cat);
       if (mode !== null) this.selectedMode.set(mode);
+      if (q !== null) this.searchTerm.set(q);
     });
   }
 

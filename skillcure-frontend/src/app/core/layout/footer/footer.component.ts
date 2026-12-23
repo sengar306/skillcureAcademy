@@ -12,13 +12,21 @@ import { EnquiryModalService } from '../../services/enquiry-modal.service';
       <!-- Top Brand & Contact Row -->
       <div class="sc-container footer-top">
         <div class="footer-brand">
-          <div class="brand-title">SkillCure Academy</div>
+          <a routerLink="/" class="footer-brand-lockup">
+            <span class="footer-logo-badge">
+              <img src="/assets/brand/skillcure-logo.png" alt="SkillCure Academy" width="34" height="34" />
+            </span>
+            <div>
+              <div class="brand-title">SkillCure Academy</div>
+              <span class="brand-tagline">Govt. of India Registered Institute</span>
+            </div>
+          </a>
           <p class="footer-desc">
             SkillCure Academy is a career-focused training institute in Noida offering practical, industry-ready programs in Data Analytics, Data Science, Digital Marketing, SAP, Tally + GST, and Design guided by expert mentors.
           </p>
           <div class="footer-actions">
-            <button type="button" class="sc-btn sc-btn--primary" (click)="modal.open()">
-              Get Free Consultancy
+            <button type="button" class="sc-btn sc-btn--accent" (click)="modal.open('', 'Book a Free Demo Class')">
+              Book Free Demo Class
             </button>
             <a
               href="https://wa.me/918595385355?text=Hi%20SkillCure%20Academy%2C%20I%20would%20like%20course%20and%20batch%20details."
@@ -88,7 +96,7 @@ import { EnquiryModalService } from '../../services/enquiry-modal.service';
   `,
   styles: [`
     .sc-footer {
-      background: #061c42;
+      background: linear-gradient(180deg, #071738 0%, #040e24 100%);
       color: #e2e8f0;
       padding-top: 56px;
     }
@@ -98,11 +106,40 @@ import { EnquiryModalService } from '../../services/enquiry-modal.service';
       gap: 36px;
       padding-bottom: 36px;
     }
+    .footer-brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .footer-logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      flex-shrink: 0;
+    }
+    .footer-logo-badge img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
     .brand-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 1.45rem;
       font-weight: 800;
       color: #fff;
+      line-height: 1.1;
+    }
+    .brand-tagline {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-top: 2px;
     }
     .footer-desc {
       margin: 12px 0 20px;
@@ -162,11 +199,11 @@ import { EnquiryModalService } from '../../services/enquiry-modal.service';
       transition: color 0.15s ease, transform 0.15s ease;
     }
     .chevron-list a:hover {
-      color: #60a5fa;
+      color: #fbbf24;
       transform: translateX(3px);
     }
     .chev {
-      color: #60a5fa;
+      color: #f59e0b;
       font-weight: 800;
       font-size: 1.1rem;
       line-height: 1;
