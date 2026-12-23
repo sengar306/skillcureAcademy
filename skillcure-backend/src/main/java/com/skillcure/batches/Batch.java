@@ -72,5 +72,19 @@ public class Batch {
     public Integer getSeatsRemaining() { return seatsRemaining; }
     public String getStatus() { return status; }
     public Boolean getIsPublic() { return isPublic; }
+    public void setCourse(Course course) { this.course = course; }
+    public void setTrainer(Trainer trainer) { this.trainer = trainer; }
+    public void setBatchCode(String batchCode) { this.batchCode = batchCode; }
+    public void setBatchName(String batchName) { this.batchName = batchName; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public void setEndDate(LocalDate endDate) { this.endDate = endDate; }
+    public void setScheduleText(String scheduleText) { this.scheduleText = scheduleText; }
+    public void setTimezone(String timezone) { this.timezone = timezone; }
+    public void setDeliveryMode(String deliveryMode) { this.deliveryMode = deliveryMode; }
+    public void setCentreName(String centreName) { this.centreName = centreName; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
+    public void setSeatsRemaining(Integer seatsRemaining) { this.seatsRemaining = seatsRemaining; }
+    public void setStatus(String status) { this.status = status; }
+    public void setIsPublic(Boolean isPublic) { this.isPublic = isPublic; }
 }
 

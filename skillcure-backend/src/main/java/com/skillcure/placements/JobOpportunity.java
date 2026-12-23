@@ -41,5 +41,12 @@ public class JobOpportunity {
     public String getEligibility() { return eligibility; }
     public LocalDate getDriveDate() { return driveDate; }
     public Boolean getIsPublic() { return isPublic; }
+    public void setCompany(Company company) { this.company = company; }
+    public void setRoleTitle(String roleTitle) { this.roleTitle = roleTitle; }
+    public void setLocation(String location) { this.location = location; }
+    public void setCtcRange(String ctcRange) { this.ctcRange = ctcRange; }
+    public void setEligibility(String eligibility) { this.eligibility = eligibility; }
+    public void setDriveDate(LocalDate driveDate) { this.driveDate = driveDate; }
+    public void setIsPublic(Boolean isPublic) { this.isPublic = isPublic; }
 }
 

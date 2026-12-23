@@ -30,7 +30,7 @@ class PublicEndpointsIntegrationTest {
 
         mockMvc.perform(get("/api/v1/public/courses/data-analytics"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.title").value("Data Analytics"))
+                .andExpect(jsonPath("$.data.title").value("Data Analytics (with Gen AI)"))
                 .andExpect(jsonPath("$.data.modules").isArray());
     }
 

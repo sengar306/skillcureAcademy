@@ -95,5 +95,23 @@ public class Course {
     public Boolean getPublished() { return published; }
     public Integer getDisplayOrder() { return displayOrder; }
     public List<CourseModule> getModules() { return modules; }
+    public void setCategory(CourseCategory category) { this.category = category; }
+    public void setTrainer(Trainer trainer) { this.trainer = trainer; }
+    public void setTitle(String title) { this.title = title; }
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setShortDescription(String shortDescription) { this.shortDescription = shortDescription; }
+    public void setOverview(String overview) { this.overview = overview; }
+    public void setDuration(String duration) { this.duration = duration; }
+    public void setDeliveryMode(String deliveryMode) { this.deliveryMode = deliveryMode; }
+    public void setLevel(String level) { this.level = level; }
+    public void setPublishedFee(BigDecimal publishedFee) { this.publishedFee = publishedFee; }
+    public void setEligibility(String eligibility) { this.eligibility = eligibility; }
+    public void setCertificationDetails(String certificationDetails) { this.certificationDetails = certificationDetails; }
+    public void setLearningOutcomes(String learningOutcomes) { this.learningOutcomes = learningOutcomes; }
+    public void setProjectsSummary(String projectsSummary) { this.projectsSummary = projectsSummary; }
+    public void setBrochureUrl(String brochureUrl) { this.brochureUrl = brochureUrl; }
+    public void setPopular(Boolean popular) { this.popular = popular; }
+    public void setPublished(Boolean published) { this.published = published; }
+    public void setDisplayOrder(Integer displayOrder) { this.displayOrder = displayOrder; }
 }
 

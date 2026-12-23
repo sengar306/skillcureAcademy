@@ -1,6 +1,7 @@
 package com.skillcure.leads;
 
 import com.skillcure.courses.Course;
+import com.skillcure.users.User;
 import jakarta.persistence.*;
 
 import java.time.Instant;
@@ -51,6 +52,50 @@ public class Lead {
     @Column(name = "page_url", length = 500)
     private String pageUrl;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assigned_to_user_id")
+    private User assignedToUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
+    private User manager;
+
+    @Column(name = "meta_lead_id", unique = true, length = 120)
+    private String metaLeadId;
+
+    @Column(nullable = false, length = 40)
+    private String platform = "WEBSITE";
+
+    @Column(name = "page_id", length = 100)
+    private String pageId;
+
+    @Column(name = "form_id", length = 100)
+    private String formId;
+
+    @Column(name = "campaign_id", length = 100)
+    private String campaignId;
+
+    @Column(name = "campaign_name", length = 200)
+    private String campaignName;
+
+    @Column(name = "ad_set_id", length = 100)
+    private String adSetId;
+
+    @Column(name = "ad_id", length = 100)
+    private String adId;
+
+    @Column(name = "course_interest_text", length = 200)
+    private String courseInterestText;
+
+    @Column(name = "meta_created_at")
+    private Instant metaCreatedAt;
+
+    @Column(name = "next_follow_up_at")
+    private Instant nextFollowUpAt;
+
+    @Column(name = "last_contacted_at")
+    private Instant lastContactedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -87,6 +132,35 @@ public class Lead {
     public void setUtmCampaign(String utmCampaign) { this.utmCampaign = utmCampaign; }
     public String getPageUrl() { return pageUrl; }
     public void setPageUrl(String pageUrl) { this.pageUrl = pageUrl; }
+    public User getAssignedToUser() { return assignedToUser; }
+    public void setAssignedToUser(User assignedToUser) { this.assignedToUser = assignedToUser; }
+    public User getManager() { return manager; }
+    public void setManager(User manager) { this.manager = manager; }
+    public String getMetaLeadId() { return metaLeadId; }
+    public void setMetaLeadId(String metaLeadId) { this.metaLeadId = metaLeadId; }
+    public String getPlatform() { return platform; }
+    public void setPlatform(String platform) { this.platform = platform; }
+    public String getPageId() { return pageId; }
+    public void setPageId(String pageId) { this.pageId = pageId; }
+    public String getFormId() { return formId; }
+    public void setFormId(String formId) { this.formId = formId; }
+    public String getCampaignId() { return campaignId; }
+    public void setCampaignId(String campaignId) { this.campaignId = campaignId; }
+    public String getCampaignName() { return campaignName; }
+    public void setCampaignName(String campaignName) { this.campaignName = campaignName; }
+    public String getAdSetId() { return adSetId; }
+    public void setAdSetId(String adSetId) { this.adSetId = adSetId; }
+    public String getAdId() { return adId; }
+    public void setAdId(String adId) { this.adId = adId; }
+    public String getCourseInterestText() { return courseInterestText; }
+    public void setCourseInterestText(String courseInterestText) { this.courseInterestText = courseInterestText; }
+    public Instant getMetaCreatedAt() { return metaCreatedAt; }
+    public void setMetaCreatedAt(Instant metaCreatedAt) { this.metaCreatedAt = metaCreatedAt; }
+    public Instant getNextFollowUpAt() { return nextFollowUpAt; }
+    public void setNextFollowUpAt(Instant nextFollowUpAt) { this.nextFollowUpAt = nextFollowUpAt; }
+    public Instant getLastContactedAt() { return lastContactedAt; }
+    public void setLastContactedAt(Instant lastContactedAt) { this.lastContactedAt = lastContactedAt; }
     public Instant getCreatedAt() { return createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
 }
 
