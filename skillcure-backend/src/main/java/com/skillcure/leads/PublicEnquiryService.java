@@ -2,6 +2,7 @@ package com.skillcure.leads;
 
 import com.skillcure.courses.Course;
 import com.skillcure.courses.CourseRepository;
+import com.skillcure.crm.LeadAssignmentService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,15 +15,18 @@ public class PublicEnquiryService {
     private final LeadRepository leadRepository;
     private final LeadSourceRepository leadSourceRepository;
     private final CourseRepository courseRepository;
+    private final LeadAssignmentService assignmentService;
 
     public PublicEnquiryService(
             LeadRepository leadRepository,
             LeadSourceRepository leadSourceRepository,
-            CourseRepository courseRepository
+            CourseRepository courseRepository,
+            LeadAssignmentService assignmentService
     ) {
         this.leadRepository = leadRepository;
         this.leadSourceRepository = leadSourceRepository;
         this.courseRepository = courseRepository;
+        this.assignmentService = assignmentService;
     }
 
     @Transactional
@@ -52,6 +56,7 @@ public class PublicEnquiryService {
         lead.setEmail(request.email() != null && !request.email().isBlank() ? request.email().trim() : null);
         lead.setCourse(course);
         lead.setSource(source);
+        lead.setPlatform("WEBSITE");
         lead.setStatus(isDuplicate ? "DUPLICATE" : "NEW");
         lead.setRemarks(request.remarks() != null ? request.remarks().trim() : null);
         lead.setConsentStatus(request.consentStatus());
@@ -59,6 +64,9 @@ public class PublicEnquiryService {
         lead.setUtmMedium(request.utmMedium());
         lead.setUtmCampaign(request.utmCampaign());
         lead.setPageUrl(request.pageUrl());
+        if (!isDuplicate) {
+            assignmentService.autoAssignNewLead(lead);
+        }
 
         Lead saved = leadRepository.save(lead);
 

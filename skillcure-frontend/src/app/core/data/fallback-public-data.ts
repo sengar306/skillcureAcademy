@@ -428,8 +428,8 @@ export const FALLBACK_PLACEMENTS: PlacementHighlights = {
       id: 1,
       companyName: 'Noida Analytics Partner Pool',
       roleTitle: 'Data Analyst / MIS Executive',
-      location: 'Noida / Delhi NCR',
-      ctcRange: '4.5 – 6.5 LPA Avg (Up to 12 LPA)',
+      location: 'Noida Sector 62 / Delhi NCR',
+      ctcRange: '₹ 4.5 – 6.5 LPA (Up to 12 LPA)',
       eligibility: 'Excel, SQL, Power BI & Python projects + mock interview clearance',
       driveDate: '2026-12-28'
     },
@@ -438,27 +438,63 @@ export const FALLBACK_PLACEMENTS: PlacementHighlights = {
       companyName: 'Enterprise AI Hiring Partners',
       roleTitle: 'Data Scientist / ML Associate',
       location: 'Noida / Gurugram / Hybrid',
-      ctcRange: '6.0 – 12.0 LPA',
+      ctcRange: '₹ 6.0 – 12.0 LPA',
       eligibility: 'Advance Data Science 240-hr capstone & presentation review',
       driveDate: '2027-01-05'
     },
     {
       id: 3,
+      companyName: 'FinTech BI & Reporting Ops',
+      roleTitle: 'Junior Business Intelligence Analyst',
+      location: 'Gurugram / Hybrid',
+      ctcRange: '₹ 5.0 – 8.2 LPA',
+      eligibility: 'Power BI DAX, SQL joins & 2 executive KPI dashboard capstones',
+      driveDate: '2027-01-11'
+    },
+    {
+      id: 4,
       companyName: 'NCR Growth & D2C Agencies',
       roleTitle: 'Digital Marketing & PPC Specialist',
-      location: 'Noida / Delhi NCR',
-      ctcRange: '3.6 – 6.0 LPA',
+      location: 'Noida / South Delhi',
+      ctcRange: '₹ 3.6 – 6.0 LPA',
       eligibility: 'SEO, Google Ads, Meta Ads & AI marketing campaign portfolio',
       driveDate: '2027-01-09'
     },
     {
-      id: 4,
+      id: 5,
+      companyName: 'Performance & Brand Studio',
+      roleTitle: 'AI Growth & Performance Marketing Lead',
+      location: 'Delhi NCR / Remote',
+      ctcRange: '₹ 4.8 – 7.5 LPA',
+      eligibility: 'Live ROAS tracking, GA4 funnels & 400+ AI content workflows',
+      driveDate: '2027-01-16'
+    },
+    {
+      id: 6,
       companyName: 'ERP & Finance Consulting Firms',
-      roleTitle: 'SAP S/4HANA FICO / MM & Tally Executive',
-      location: 'Noida / NCR',
-      ctcRange: '4.0 – 7.5 LPA',
-      eligibility: 'SAP FI/CO or MM / Tally + GST practical case completion',
+      roleTitle: 'SAP S/4HANA FICO / MM Associate',
+      location: 'Noida / Gurugram',
+      ctcRange: '₹ 5.2 – 8.5 LPA',
+      eligibility: 'SAP GL, AP/AR, Asset Accounting or MM P2P live configuration',
       driveDate: '2027-01-14'
+    },
+    {
+      id: 7,
+      companyName: 'NCR Manufacturing & CA Practices',
+      roleTitle: 'Tally Prime, GST & Accounts Executive',
+      location: 'Noida Sector 2 / Delhi NCR',
+      ctcRange: '₹ 3.5 – 5.8 LPA',
+      eligibility: 'GST return filing, TDS, Payroll & automated Excel MIS mastery',
+      driveDate: '2027-01-19'
+    },
+    {
+      id: 8,
+      companyName: 'Cloud & Infrastructure Partners',
+      roleTitle: 'Junior AWS Cloud & DevOps Associate',
+      location: 'Noida / Remote',
+      ctcRange: '₹ 5.5 – 9.0 LPA',
+      eligibility: 'EC2, VPC, IAM, S3 & CI/CD deployment architecture labs',
+      driveDate: '2027-01-24'
     }
   ],
   testimonials: [

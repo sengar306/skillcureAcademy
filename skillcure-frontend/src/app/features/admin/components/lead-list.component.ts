@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { of, switchMap } from 'rxjs';
 import { CrmApiService, LeadSearchFilters } from '../../../core/services/crm-api.service';
 import { PortalApiService } from '../../../core/services/portal-api.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -40,10 +41,11 @@ import { LeadDetailsComponent } from './lead-details.component';
 
         <div class="filters-row">
           <select [(ngModel)]="filters.platform" (ngModelChange)="applyFilters()">
-            <option value="">All Platforms</option>
+            <option value="">All Sources</option>
+            <option value="WEBSITE">Website Enquiries</option>
+            <option value="STUDENT_PORTAL">Student Course Interest</option>
             <option value="FACEBOOK">Facebook Ads</option>
             <option value="INSTAGRAM">Instagram Ads</option>
-            <option value="WEBSITE">Website</option>
             <option value="MANUAL">Manual</option>
           </select>
 
@@ -101,19 +103,13 @@ import { LeadDetailsComponent } from './lead-details.component';
               <thead>
                 <tr>
                   @if (canAssign) {
-                    <th class="chk-col"><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($event)" /></th>
+                    <th class="chk-col"><input type="checkbox" [checked]="allSelected()" (change)="toggleAll($event)" aria-label="Select all leads" /></th>
                   }
-                  <th (click)="sortBy('id')" class="sortable">Lead ID</th>
-                  <th (click)="sortBy('fullName')" class="sortable">Student Name</th>
-                  <th>Phone</th>
-                  <th>Email</th>
-                  <th>Course Interested</th>
-                  <th (click)="sortBy('platform')" class="sortable">Lead Source</th>
-                  <th>Campaign</th>
-                  <th>Assigned Staff</th>
-                  <th (click)="sortBy('status')" class="sortable">Lead Status</th>
-                  <th (click)="sortBy('createdAt')" class="sortable">Created Date</th>
-                  <th (click)="sortBy('nextFollowUpAt')" class="sortable">Next Follow-up</th>
+                  <th (click)="sortBy('fullName')" class="sortable">Student &amp; Contact</th>
+                  <th (click)="sortBy('platform')" class="sortable">Course &amp; Source</th>
+                  <th>Assigned To</th>
+                  <th (click)="sortBy('status')" class="sortable">Status</th>
+                  <th (click)="sortBy('nextFollowUpAt')" class="sortable">Follow-up &amp; Added</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -121,34 +117,59 @@ import { LeadDetailsComponent } from './lead-details.component';
                 @for (l of pageData().items; track l.id) {
                   <tr>
                     @if (canAssign) {
-                      <td><input type="checkbox" [checked]="selectedIds().has(l.id)" (change)="toggleOne(l.id)" /></td>
+                      <td class="chk-cell"><input type="checkbox" [checked]="selectedIds().has(l.id)" (change)="toggleOne(l.id)" [attr.aria-label]="'Select ' + l.fullName" /></td>
                     }
-                    <td class="mono">#{{ l.id }}</td>
                     <td>
-                      <button type="button" class="name-link" (click)="openLead(l.id)">{{ l.fullName }}</button>
-                      @if (l.metaLeadId) {
-                        <small class="meta-id">Meta: {{ l.metaLeadId }}</small>
-                      }
+                      <div class="student-cell">
+                        <div class="stu-top">
+                          <button type="button" class="name-link" (click)="openLead(l.id)">{{ l.fullName }}</button>
+                          <span class="id-chip">#{{ l.id }}</span>
+                        </div>
+                        <div class="stu-sub mono">{{ l.phone }}</div>
+                        @if (l.email) {
+                          <div class="stu-email">{{ l.email }}</div>
+                        }
+                        @if (l.metaLeadId) {
+                          <small class="meta-id">Meta: {{ l.metaLeadId }}</small>
+                        }
+                      </div>
                     </td>
-                    <td class="mono">{{ l.phone }}</td>
-                    <td>{{ l.email || '—' }}</td>
-                    <td>{{ l.courseInterest || 'General' }}</td>
                     <td>
-                      <span class="plat-pill" [attr.data-platform]="l.platform">{{ l.platform }}</span>
+                      <div class="course-cell">
+                        <strong>{{ l.courseInterest || 'General Counselling' }}</strong>
+                        <div class="src-row">
+                          <span class="plat-pill" [attr.data-platform]="l.platform">{{ l.platform }}</span>
+                          @if (l.campaignName || l.campaignId) {
+                            <small class="camp-txt">{{ l.campaignName || l.campaignId }}</small>
+                          }
+                        </div>
+                      </div>
                     </td>
-                    <td>{{ l.campaignName || l.campaignId || '—' }}</td>
-                    <td>{{ l.assignedToName || 'Unassigned' }}</td>
                     <td>
-                      <select [ngModel]="l.status" (ngModelChange)="quickStatus(l, $event)" class="status-sel">
+                      <span class="staff-chip">{{ l.assignedToName || 'Unassigned' }}</span>
+                    </td>
+                    <td>
+                      <select [ngModel]="l.status" (ngModelChange)="quickStatus(l, $event)" class="status-sel" [attr.data-status]="l.status">
                         @for (st of statusOptions; track st.value) {
                           <option [value]="st.value">{{ st.label }}</option>
                         }
                       </select>
                     </td>
-                    <td>{{ l.createdAt | date:'mediumDate' }}</td>
-                    <td>{{ l.nextFollowUpAt ? (l.nextFollowUpAt | date:'short') : '—' }}</td>
                     <td>
-                      <button type="button" class="btn-mini" (click)="openLead(l.id)">View</button>
+                      <div class="date-cell">
+                        @if (l.nextFollowUpAt) {
+                          <span class="fu-pill">{{ l.nextFollowUpAt | date:'short' }}</span>
+                        } @else {
+                          <span class="fu-empty">No follow-up</span>
+                        }
+                        <small class="meta-id">Added {{ l.createdAt | date:'mediumDate' }}</small>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <a [href]="'tel:' + l.phone" class="btn-call" (click)="openLead(l.id)">Call</a>
+                        <button type="button" class="btn-mini" (click)="openLead(l.id)">Timeline</button>
+                      </div>
                     </td>
                   </tr>
                 }
@@ -206,6 +227,62 @@ import { LeadDetailsComponent } from './lead-details.component';
       </div>
     }
 
+    @if (statusPrompt(); as sp) {
+      <div class="modal-backdrop" (click)="cancelStatusModal()"></div>
+      <div class="modal-box" role="dialog" aria-label="Update Status, Remark & Next Follow-up">
+        <div class="modal-head">
+          <div>
+            <h3>Update Status &amp; Next Follow-up</h3>
+            <small class="modal-sub">{{ sp.lead.fullName }} · {{ sp.lead.phone }}</small>
+          </div>
+          <button type="button" (click)="cancelStatusModal()">✕</button>
+        </div>
+        <form [formGroup]="statusForm" (ngSubmit)="submitStatusModal()" class="modal-form">
+          <label>
+            <span>Lead Status</span>
+            <select formControlName="status">
+              @for (st of statusOptions; track st.value) {
+                <option [value]="st.value">{{ st.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>Remark / Call Summary *</span>
+            <textarea
+              rows="3"
+              formControlName="remark"
+              placeholder="Enter why status changed, student feedback, fee/batch discussion..."
+            ></textarea>
+          </label>
+          <label>
+            <span>Schedule Next Follow-up (Optional)</span>
+            <input type="datetime-local" formControlName="nextFollowUpAt" />
+            <div class="quick-fu-chips">
+              <button type="button" (click)="presetFollowUp(2)">+2 Hours</button>
+              <button type="button" (click)="presetTomorrow()">Tomorrow 11 AM</button>
+              <button type="button" (click)="presetFollowUp(72)">In 3 Days</button>
+            </div>
+          </label>
+          @if (statusForm.controls.nextFollowUpAt.value) {
+            <label>
+              <span>Follow-up Note</span>
+              <input
+                type="text"
+                formControlName="followUpNotes"
+                placeholder="e.g., Call back with scholarship & batch details"
+              />
+            </label>
+          }
+          <div class="modal-foot">
+            <button type="button" class="btn-outline" (click)="cancelStatusModal()">Cancel</button>
+            <button type="submit" class="btn-gold" [disabled]="savingStatus() || statusForm.invalid">
+              {{ savingStatus() ? 'Saving...' : 'Save Status, Remark &amp; Follow-up' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
     <app-lead-details
       [leadId]="activeLeadId()"
       [counsellors]="counsellors()"
@@ -218,15 +295,15 @@ import { LeadDetailsComponent } from './lead-details.component';
     .lead-list-shell { display: grid; gap: 14px; }
     .toolbar-card, .table-card {
       background: #ffffff;
-      border: 1px solid #e5e1d8;
-      border-radius: 10px;
-      padding: 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 18px;
     }
     .toolbar-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 12px;
     }
@@ -238,12 +315,15 @@ import { LeadDetailsComponent } from './lead-details.component';
     }
     .search-box input {
       flex: 1;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
+      padding: 8px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
+      color: #0f172a;
     }
+    .search-box input:focus { outline: none; border-color: #025ce0; background: #fff; }
     .toolbar-actions { display: flex; gap: 8px; }
     .filters-row {
       display: flex;
@@ -253,106 +333,198 @@ import { LeadDetailsComponent } from './lead-details.component';
     }
     .filters-row select, .filters-row input {
       padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 0.82rem;
-      background: #fff;
+      font-size: 0.8rem;
+      background: #f8fafc;
+      color: #1e293b;
     }
     .link-reset {
-      background: none;
-      border: none;
-      color: #0b1f3a;
-      font-weight: 700;
-      font-size: 0.82rem;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 7px 12px;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.79rem;
       cursor: pointer;
-      text-decoration: underline;
     }
+    .link-reset:hover { background: #e2e8f0; color: #0f172a; }
     .bulk-bar {
       margin-top: 12px;
-      padding: 10px 12px;
-      background: #faf8f3;
-      border: 1px solid #c59b27;
-      border-radius: 7px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
+      color: #1e3a8a;
     }
     .bulk-bar select {
       padding: 6px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.81rem;
     }
     .btn-navy, .btn-gold, .btn-outline, .btn-mini {
-      padding: 8px 13px;
-      border-radius: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
       font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 700;
+      font-size: 0.81rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
-    .btn-navy { background: #0b1f3a; color: #fff; border: 1px solid #0b1f3a; }
-    .btn-gold { background: #c59b27; color: #0b1f3a; border: 1px solid #b48a1e; }
-    .btn-outline { background: #fff; color: #0b1f3a; border: 1px solid #cbd5e1; }
-    .btn-mini { padding: 5px 10px; background: #faf8f3; color: #0b1f3a; border: 1px solid #d6cfc2; font-size: 0.77rem; }
+    .btn-navy { background: #0f172a; color: #fff; border: 1px solid #0f172a; }
+    .btn-navy:hover { background: #1e293b; }
+    .btn-gold { background: linear-gradient(135deg, #04377f, #025ce0); color: #fff; border: none; }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-outline { background: #fff; color: #334155; border: 1px solid #e2e8f0; }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-mini {
+      padding: 6px 11px;
+      background: #eff6ff;
+      color: #025ce0;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-mini:hover { background: #dbeafe; }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-call {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #059669;
+      color: #fff;
+      font-size: 0.77rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-call:hover { background: #047857; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
-    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid #f1ede4; white-space: nowrap; }
-    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 700; white-space: nowrap; }
     th.sortable { cursor: pointer; }
-    th.sortable:hover { color: #0b1f3a; }
+    th.sortable:hover { color: #025ce0; }
+    .chk-col, .chk-cell { width: 28px; }
     .mono { font-variant-numeric: tabular-nums; }
+    .student-cell, .course-cell, .date-cell { display: grid; gap: 2px; }
+    .stu-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .name-link {
       background: none;
       border: none;
       padding: 0;
-      color: #0b1f3a;
+      color: #0f172a;
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       text-align: left;
     }
-    .name-link:hover { text-decoration: underline; }
-    .meta-id { display: block; color: #64748b; font-size: 0.7rem; }
+    .name-link:hover { color: #025ce0; text-decoration: underline; }
+    .id-chip {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .stu-sub { font-size: 0.75rem; color: #334155; font-weight: 500; }
+    .stu-email { font-size: 0.73rem; color: #64748b; max-width: 205px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-id { display: block; color: #94a3b8; font-size: 0.69rem; }
+    .course-cell strong { font-size: 0.81rem; color: #0f172a; font-weight: 600; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .src-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .camp-txt { font-size: 0.7rem; color: #64748b; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .staff-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .fu-pill {
+      display: inline-block;
+      width: fit-content;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .fu-empty { font-size: 0.74rem; color: #94a3b8; }
     .plat-pill {
       display: inline-block;
-      padding: 2px 8px;
-      border-radius: 5px;
-      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.68rem;
       font-weight: 700;
       background: #f1f5f9;
       color: #334155;
     }
     .plat-pill[data-platform='FACEBOOK'] { background: #e0f2fe; color: #0369a1; }
     .plat-pill[data-platform='INSTAGRAM'] { background: #fce7f3; color: #be185d; }
+    .plat-pill[data-platform='STUDENT_PORTAL'] { background: #ede9fe; color: #6d28d9; }
+    .plat-pill[data-platform='WEBSITE'] { background: #dcfce7; color: #15803d; }
     .status-sel {
-      padding: 4px 8px;
+      padding: 5px 7px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
       background: #fff;
+      color: #0f172a;
+      max-width: 132px;
     }
+    .modal-sub { display: block; color: #64748b; font-size: 0.76rem; margin-top: 2px; }
+    .quick-fu-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .quick-fu-chips button {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #dbeafe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-fu-chips button:hover { background: #dbeafe; }
     .pager {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-top: 12px;
-      font-size: 0.82rem;
-      color: #475569;
+      padding-top: 14px;
+      font-size: 0.81rem;
+      color: #64748b;
     }
     .pager-btns { display: flex; gap: 10px; align-items: center; }
     .pager-btns button {
-      padding: 5px 11px;
-      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border: 1px solid #e2e8f0;
       background: #fff;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-weight: 600;
       cursor: pointer;
     }
     .pager-btns button:disabled { opacity: 0.45; cursor: not-allowed; }
     .empty-box { padding: 36px; text-align: center; color: #64748b; font-size: 0.9rem; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(11, 31, 58, 0.45); z-index: 980; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(3px); z-index: 980; }
     .modal-box {
       position: fixed;
       top: 50%;
@@ -360,21 +532,21 @@ import { LeadDetailsComponent } from './lead-details.component';
       transform: translate(-50%, -50%);
       width: min(460px, 92vw);
       background: #fff;
-      border: 1px solid #e5e1d8;
-      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
       padding: 20px;
       z-index: 990;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-head h3 { margin: 0; color: #0b1f3a; }
-    .modal-head button { background: none; border: none; font-size: 1.1rem; cursor: pointer; }
+    .modal-head h3 { margin: 0; color: #0f172a; }
+    .modal-head button { background: #f1f5f9; border: none; border-radius: 999px; width: 30px; height: 30px; font-size: 0.95rem; cursor: pointer; }
     .modal-form { display: grid; gap: 10px; }
-    .modal-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 700; color: #334155; }
+    .modal-form label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 600; color: #334155; }
     .modal-form input, .modal-form select, .modal-form textarea {
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 8px;
       font-family: inherit;
     }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
@@ -400,6 +572,15 @@ export class LeadListComponent implements OnInit, OnChanges {
   readonly selectedIds = signal<Set<number>>(new Set());
   readonly activeLeadId = signal<number | null>(null);
   readonly showAddModal = signal(false);
+  readonly savingStatus = signal(false);
+  readonly statusPrompt = signal<{ lead: CrmLead; prevStatus: string } | null>(null);
+
+  readonly statusForm = this.fb.nonNullable.group({
+    status: ['', Validators.required],
+    remark: ['', Validators.required],
+    nextFollowUpAt: [''],
+    followUpNotes: ['']
+  });
 
   bulkTargetId: number | null = null;
   filters: LeadSearchFilters = {
@@ -509,14 +690,80 @@ export class LeadListComponent implements OnInit, OnChanges {
   }
 
   quickStatus(lead: CrmLead, nextStatus: string): void {
-    this.crmApi.updateLead(lead.id, { status: nextStatus }).subscribe({
-      next: (updated) => {
-        lead.status = updated.status;
-        this.toast.success(`Updated status for ${lead.fullName}.`);
-        this.dataChanged.emit();
-      },
-      error: (err) => this.toast.error(err?.error?.message || 'Failed to update lead status.')
+    const prevStatus = lead.status;
+    lead.status = nextStatus;
+    this.statusPrompt.set({ lead, prevStatus });
+    this.statusForm.reset({
+      status: nextStatus,
+      remark: lead.remarks ?? '',
+      nextFollowUpAt: '',
+      followUpNotes: ''
     });
+  }
+
+  cancelStatusModal(): void {
+    const sp = this.statusPrompt();
+    if (sp) {
+      sp.lead.status = sp.prevStatus;
+    }
+    this.statusPrompt.set(null);
+  }
+
+  presetFollowUp(hoursFromNow: number): void {
+    const dt = new Date(Date.now() + hoursFromNow * 3600 * 1000);
+    this.statusForm.controls.nextFollowUpAt.setValue(this.toLocalDatetimeInput(dt));
+  }
+
+  presetTomorrow(): void {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + 1);
+    dt.setHours(11, 0, 0, 0);
+    this.statusForm.controls.nextFollowUpAt.setValue(this.toLocalDatetimeInput(dt));
+  }
+
+  private toLocalDatetimeInput(dt: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  }
+
+  submitStatusModal(): void {
+    const sp = this.statusPrompt();
+    if (!sp || this.statusForm.invalid) return;
+    const raw = this.statusForm.getRawValue();
+    const remark = raw.remark.trim();
+    const fuNote = raw.followUpNotes.trim() || remark;
+
+    this.savingStatus.set(true);
+    this.crmApi
+      .updateLead(sp.lead.id, { status: raw.status, remarks: remark })
+      .pipe(
+        switchMap(() =>
+          raw.nextFollowUpAt
+            ? this.crmApi.scheduleFollowUp(sp.lead.id, {
+                scheduledAt: new Date(raw.nextFollowUpAt).toISOString(),
+                notes: fuNote
+              })
+            : of(null)
+        )
+      )
+      .subscribe({
+        next: () => {
+          this.savingStatus.set(false);
+          this.statusPrompt.set(null);
+          this.toast.success(
+            raw.nextFollowUpAt
+              ? `Status, remark & follow-up saved for ${sp.lead.fullName}.`
+              : `Status & remark saved for ${sp.lead.fullName}.`
+          );
+          this.loadLeads();
+          this.dataChanged.emit();
+        },
+        error: (err) => {
+          this.savingStatus.set(false);
+          sp.lead.status = sp.prevStatus;
+          this.toast.error(err?.error?.message || 'Failed to update status and remark.');
+        }
+      });
   }
 
   allSelected(): boolean {

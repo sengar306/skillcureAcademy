@@ -17,6 +17,9 @@ public class WebConfig implements WebMvcConfigurer {
     @Value("${app.storage.resume-upload-dir:uploads/resumes}")
     private String resumeUploadDir;
 
+    @Value("${app.storage.placement-upload-dir:uploads/placements}")
+    private String placementUploadDir;
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
@@ -29,12 +32,15 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String location = Path.of(resumeUploadDir).toAbsolutePath().normalize().toUri().toString();
-        if (!location.endsWith("/")) {
-            location = location + "/";
-        }
         registry.addResourceHandler("/uploads/resumes/**")
-                .addResourceLocations(location);
+                .addResourceLocations(toResourceUri(resumeUploadDir));
+        registry.addResourceHandler("/uploads/placements/**")
+                .addResourceLocations(toResourceUri(placementUploadDir));
+    }
+
+    private static String toResourceUri(String dir) {
+        String location = Path.of(dir).toAbsolutePath().normalize().toUri().toString();
+        return location.endsWith("/") ? location : location + "/";
     }
 }
 

@@ -40,9 +40,9 @@ export interface AptitudeQuestion {
 export interface AptitudePaper {
   id: number;
   title: string;
-  category: 'Quant & Logic' | 'SQL & Analytics' | 'Verbal & HR';
+  category: 'Quant & Logic' | 'SQL & Analytics' | 'Verbal & HR' | 'Finance & ERP';
   durationMinutes: number;
-  difficulty: 'Beginner' | 'Placement Level' | 'Interview Drill';
+  difficulty: 'Beginner' | 'Placement Level' | 'Interview Drill' | 'Consultant Track';
   companyTag: string;
   questions: AptitudeQuestion[];
 }
@@ -467,6 +467,44 @@ export const DEMO_APTITUDE_PAPERS: AptitudePaper[] = [
         ],
         correctIndex: 1,
         explanation: 'Structured problem-solving stories prove accountability and practical readiness.'
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: 'SAP S/4HANA, GST & Business Analytics Readiness Paper',
+    category: 'Finance & ERP',
+    durationMinutes: 12,
+    difficulty: 'Consultant Track',
+    companyTag: 'ERP, FinTech & Advisory Hiring Pool',
+    questions: [
+      {
+        id: 1,
+        question: 'In SAP S/4HANA Procurement (MM), which document converts an approved internal request into an external vendor order?',
+        options: ['Goods Receipt (MIGO)', 'Purchase Order (ME21N)', 'Invoice Verification (MIRO)', 'Material Master (MM01)'],
+        correctIndex: 1,
+        explanation: 'A Purchase Requisition (ME51N) is converted into a formal Purchase Order (ME21N) issued to the supplier.'
+      },
+      {
+        id: 2,
+        question: 'Which SAP FI sub-ledger reconciles individual vendor payables directly into the General Ledger?',
+        options: ['Asset Accounting', 'Accounts Payable (AP) Reconciliation Account', 'Cost Center Planning', 'Profitability Analysis'],
+        correctIndex: 1,
+        explanation: 'Vendor master records link to a G/L reconciliation account so every AP posting updates Financial Statements automatically.'
+      },
+      {
+        id: 3,
+        question: 'Under Indian GST compliance in Tally Prime, which return captures monthly/quarterly outward B2B sales invoices?',
+        options: ['GSTR-1', 'GSTR-2B', 'TDS 26Q', 'Form 16'],
+        correctIndex: 0,
+        explanation: 'GSTR-1 reports outward supplies (sales), while GSTR-2B reflects auto-drafted ITC from supplier filings.'
+      },
+      {
+        id: 4,
+        question: 'When reconciling MIS variance between budgeted vs. actual department spend in Excel, which metric flags overspend ratio?',
+        options: ['(Actual − Budget) / Budget × 100', 'Actual + Budget', 'Budget / Actual', 'SUMIF count only'],
+        correctIndex: 0,
+        explanation: 'Percentage variance ((Actual − Budget) / Budget × 100) standardizes comparison across departments of different sizes.'
       }
     ]
   }

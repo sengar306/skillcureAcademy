@@ -13,17 +13,20 @@ public class PublicPlacementService {
     private final JobOpportunityRepository jobOpportunityRepository;
     private final TestimonialRepository testimonialRepository;
     private final FaqRepository faqRepository;
+    private final PlacedStudentRepository placedStudentRepository;
 
     public PublicPlacementService(
             CompanyRepository companyRepository,
             JobOpportunityRepository jobOpportunityRepository,
             TestimonialRepository testimonialRepository,
-            FaqRepository faqRepository
+            FaqRepository faqRepository,
+            PlacedStudentRepository placedStudentRepository
     ) {
         this.companyRepository = companyRepository;
         this.jobOpportunityRepository = jobOpportunityRepository;
         this.testimonialRepository = testimonialRepository;
         this.faqRepository = faqRepository;
+        this.placedStudentRepository = placedStudentRepository;
     }
 
     public PlacementDtos.PlacementHighlightsDto getPlacementHighlights() {
@@ -36,7 +39,10 @@ public class PublicPlacementService {
         var testimonials = testimonialRepository.findByHasConsentTrueOrderByDisplayOrderAsc().stream()
                 .map(PlacementDtos.TestimonialDto::from)
                 .toList();
-        return new PlacementDtos.PlacementHighlightsDto(partners, drives, testimonials);
+        var placedStudents = placedStudentRepository.findByPublishedTrueOrderByDisplayOrderAscIdDesc().stream()
+                .map(PlacementDtos.PlacedStudentDto::from)
+                .toList();
+        return new PlacementDtos.PlacementHighlightsDto(partners, drives, testimonials, placedStudents);
     }
 
     public List<PlacementDtos.FaqDto> getGeneralFaqs() {

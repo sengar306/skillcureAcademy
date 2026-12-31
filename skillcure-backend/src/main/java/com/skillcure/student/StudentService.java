@@ -6,6 +6,11 @@ import com.skillcure.common.exception.ResourceNotFoundException;
 import com.skillcure.courses.Course;
 import com.skillcure.courses.CourseDtos;
 import com.skillcure.courses.CourseRepository;
+import com.skillcure.crm.LeadAssignmentService;
+import com.skillcure.leads.Lead;
+import com.skillcure.leads.LeadRepository;
+import com.skillcure.leads.LeadSource;
+import com.skillcure.leads.LeadSourceRepository;
 import com.skillcure.placements.JobOpportunity;
 import com.skillcure.placements.JobOpportunityRepository;
 import com.skillcure.users.User;
@@ -33,6 +38,9 @@ public class StudentService {
     private final CourseRepository courseRepository;
     private final BatchRepository batchRepository;
     private final JobOpportunityRepository jobRepository;
+    private final LeadRepository leadRepository;
+    private final LeadSourceRepository leadSourceRepository;
+    private final LeadAssignmentService assignmentService;
     private final Path resumeUploadDir;
 
     public StudentService(
@@ -43,6 +51,9 @@ public class StudentService {
             CourseRepository courseRepository,
             BatchRepository batchRepository,
             JobOpportunityRepository jobRepository,
+            LeadRepository leadRepository,
+            LeadSourceRepository leadSourceRepository,
+            LeadAssignmentService assignmentService,
             @Value("${app.storage.resume-upload-dir:uploads/resumes}") String resumeUploadDir
     ) {
         this.userRepository = userRepository;
@@ -52,6 +63,9 @@ public class StudentService {
         this.courseRepository = courseRepository;
         this.batchRepository = batchRepository;
         this.jobRepository = jobRepository;
+        this.leadRepository = leadRepository;
+        this.leadSourceRepository = leadSourceRepository;
+        this.assignmentService = assignmentService;
         this.resumeUploadDir = Path.of(resumeUploadDir);
     }
 
@@ -150,6 +164,74 @@ public class StudentService {
         });
 
         return new StudentDtos.ResumeUploadResponse(resumeUrl, originalName);
+    }
+
+    @Transactional
+    public StudentDtos.CourseInterestResponse saveCourseInterest(Long userId, StudentDtos.CourseInterestRequest request) {
+        User user = getStudentUser(userId);
+        Course course = null;
+        if (request.courseSlug() != null && !request.courseSlug().isBlank()) {
+            course = courseRepository.findPublishedBySlug(request.courseSlug().trim()).orElse(null);
+        }
+        if (course == null && request.courseId() != null) {
+            course = courseRepository.findById(request.courseId()).orElse(null);
+        }
+
+        String resolvedTitle = course != null
+                ? course.getTitle()
+                : (request.courseTitle() != null && !request.courseTitle().isBlank() ? request.courseTitle().trim() : "Career Program");
+
+        StudentProfile profile = profileRepository.findByUserIdWithCourse(userId).orElseGet(() -> {
+            StudentProfile sp = new StudentProfile();
+            sp.setUser(user);
+            sp.setFullName(user.getFullName() != null && !user.getFullName().isBlank() ? user.getFullName() : "SkillCure Learner");
+            sp.setEmail(user.getEmail() != null && !user.getEmail().isBlank() ? user.getEmail() : "student@skillcureacademy.com");
+            sp.setCity("Noida / Online");
+            sp.setCurrentStatus(StudentStatus.FRESHER);
+            return sp;
+        });
+
+        if (course != null) {
+            profile.setInterestedCourse(course);
+        }
+        profile.setCareerTrack(resolvedTitle);
+        StudentProfile savedProfile = profileRepository.save(profile);
+
+        LeadSource source = leadSourceRepository.findByCode("COURSE_DETAIL")
+                .orElseGet(() -> leadSourceRepository.findByCode("WEBSITE_GENERAL").orElse(null));
+
+        Long leadId = null;
+        if (source != null) {
+            String rawPhone = (user.getPhone() != null && !user.getPhone().isBlank())
+                    ? user.getPhone()
+                    : (savedProfile.getEmail() != null ? savedProfile.getEmail() : "portal-user");
+            String safePhone = rawPhone.length() > 30 ? rawPhone.substring(0, 30) : rawPhone;
+
+            Lead lead = new Lead();
+            lead.setFullName(savedProfile.getFullName() != null ? savedProfile.getFullName() : "SkillCure Student");
+            lead.setPhone(safePhone);
+            lead.setEmail(savedProfile.getEmail());
+            lead.setCourse(course);
+            lead.setCourseInterestText(resolvedTitle);
+            lead.setSource(source);
+            lead.setStatus("NEW");
+            String modeSuffix = request.preferredMode() != null && !request.preferredMode().isBlank()
+                    ? " · Preferred Mode: " + request.preferredMode().trim() : "";
+            String noteSuffix = request.note() != null && !request.note().isBlank()
+                    ? " · Note: " + request.note().trim() : "";
+            lead.setRemarks("Student Portal Course Interest: " + resolvedTitle + modeSuffix + noteSuffix);
+            lead.setConsentStatus(Boolean.TRUE.equals(savedProfile.getWhatsappConsent()));
+            lead.setPlatform("STUDENT_PORTAL");
+            assignmentService.autoAssignNewLead(lead);
+            leadId = leadRepository.save(lead).getId();
+        }
+
+        StudentDtos.StudentProfileDto dto = toProfileDto(user, savedProfile);
+        return new StudentDtos.CourseInterestResponse(
+                dto,
+                leadId,
+                "Saved your interest in \"" + resolvedTitle + "\"! Our Noida counsellor will share batch timings & fee/EMI details."
+        );
     }
 
     @Transactional(readOnly = true)

@@ -204,8 +204,11 @@ public class CrmService {
             lead.setCourseInterestText(trimToNull(req.courseInterest()));
         }
         if (req.remarks() != null) {
-            lead.setRemarks(trimToNull(req.remarks()));
-            changes.add("remarks");
+            String trimmed = trimToNull(req.remarks());
+            if (!Objects.equals(trimmed, lead.getRemarks())) {
+                lead.setRemarks(trimmed);
+                changes.add(trimmed != null ? "Remark updated: \"" + truncate(trimmed, 120) + "\"" : "Remark cleared");
+            }
         }
         if (req.status() != null && !req.status().isBlank()) {
             String nextStatus = LeadStatus.normalize(req.status());
@@ -277,6 +280,57 @@ public class CrmService {
 
         recordAudit(actor, "NOTE_ADDED", "LEAD", leadId, truncate(saved.getNote(), 180));
         return toNoteDto(saved);
+    }
+
+    @Transactional
+    public CrmDtos.LeadDetailResponse logCall(
+            Long leadId,
+            CrmDtos.LogCallRequest req,
+            CustomUserPrincipal principal
+    ) {
+        Lead lead = leadRepository.findByIdWithDetails(leadId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lead not found."));
+        assertCanAccessLead(lead, principal);
+        User actor = getUser(principal.getUserId());
+
+        String outcome = req.outcome().trim();
+        String remark = trimToNull(req.remark());
+        lead.setLastContactedAt(Instant.now());
+
+        if (remark != null) {
+            lead.setRemarks(remark);
+        }
+        if (req.status() != null && !req.status().isBlank()) {
+            lead.setStatus(LeadStatus.normalize(req.status()));
+        } else if (LeadStatus.NEW.equals(lead.getStatus()) || LeadStatus.NOT_CONTACTED.equals(lead.getStatus())) {
+            lead.setStatus(LeadStatus.CONTACTED);
+        }
+
+        LeadNote note = new LeadNote();
+        note.setLead(lead);
+        note.setStaff(actor);
+        note.setNote("📞 Call (" + outcome + ")" + (remark != null ? ": " + remark : ""));
+        note.setIsInternal(true);
+        noteRepository.save(note);
+
+        if (req.nextFollowUpAt() != null) {
+            User owner = lead.getAssignedToUser() != null ? lead.getAssignedToUser() : actor;
+            LeadFollowUp fu = new LeadFollowUp();
+            fu.setLead(lead);
+            fu.setStaff(owner);
+            fu.setScheduledAt(req.nextFollowUpAt());
+            fu.setNotes(trimToNull(req.followUpNotes()) != null ? trimToNull(req.followUpNotes()) : ("Follow-up after call (" + outcome + ")"));
+            fu.setStatus("PENDING");
+            followUpRepository.save(fu);
+            refreshNextFollowUp(lead);
+            recordAudit(actor, "FOLLOW_UP_SCHEDULED", "LEAD", leadId,
+                    "Scheduled for " + fu.getScheduledAt() + " · " + fu.getNotes());
+        }
+
+        leadRepository.save(lead);
+        recordAudit(actor, "CALL_LOGGED", "LEAD", leadId,
+                outcome + (remark != null ? " — Remark: " + truncate(remark, 150) : ""));
+        return getLeadDetails(leadId, principal);
     }
 
     @Transactional(readOnly = true)
@@ -722,7 +776,11 @@ public class CrmService {
             return teamIds.contains(lead.getAssignedToUser().getId());
         }
         if (role == Role.COUNSELLOR) {
-            return lead.getAssignedToUser() != null && lead.getAssignedToUser().getId().equals(principal.getUserId());
+            if (lead.getAssignedToUser() == null) return true;
+            if ("WEBSITE".equalsIgnoreCase(lead.getPlatform()) || "STUDENT_PORTAL".equalsIgnoreCase(lead.getPlatform())) {
+                return true;
+            }
+            return lead.getAssignedToUser().getId().equals(principal.getUserId());
         }
         return false;
     }
