@@ -35,18 +35,70 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
           <div class="drawer-body">
             <!-- Quick Contact Actions -->
             <div class="quick-actions">
-              <a [href]="'tel:' + d.lead.phone" class="action-btn action-btn--navy">
-                📞 Call {{ d.lead.phone }}
+              <a [href]="'tel:' + d.lead.phone" class="action-btn action-btn--green">
+                Call {{ d.lead.phone }}
               </a>
               <a
                 [href]="whatsappLink(d.lead)"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="action-btn action-btn--green"
+                class="action-btn action-btn--navy"
               >
-                💬 WhatsApp Student
+                WhatsApp Student
               </a>
             </div>
+
+            <!-- Super Admin Call Log, Remark & Follow-up Quick Action -->
+            <section class="card-block call-card">
+              <div class="card-head-row">
+                <h3>Log Call, Remark &amp; Next Follow-up</h3>
+                @if (d.lead.lastContactedAt) {
+                  <span class="pill-info">Last call: {{ d.lead.lastContactedAt | date:'short' }}</span>
+                }
+              </div>
+              <form [formGroup]="callForm" (ngSubmit)="submitCallLog()" class="call-form">
+                <div class="outcome-chips">
+                  @for (opt of callOutcomes; track opt) {
+                    <button
+                      type="button"
+                      class="chip-btn"
+                      [class.active]="callForm.controls.outcome.value === opt"
+                      (click)="callForm.controls.outcome.setValue(opt)"
+                    >
+                      {{ opt }}
+                    </button>
+                  }
+                </div>
+                <div class="edit-grid">
+                  <label>
+                    <span>Update Lead Status (optional)</span>
+                    <select formControlName="status">
+                      <option value="">Keep current ({{ d.lead.status }})</option>
+                      @for (opt of statusOptions; track opt.value) {
+                        <option [value]="opt.value">{{ opt.label }}</option>
+                      }
+                    </select>
+                  </label>
+                  <label>
+                    <span>Schedule Next Follow-up (optional)</span>
+                    <input type="datetime-local" formControlName="nextFollowUpAt" />
+                  </label>
+                </div>
+                <label class="full-label">
+                  <span>Call Remark / Summary</span>
+                  <textarea
+                    rows="2"
+                    formControlName="remark"
+                    placeholder="Record what the student said, fee discussion, batch preference..."
+                  ></textarea>
+                </label>
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary" [disabled]="loggingCall()">
+                    {{ loggingCall() ? 'Saving...' : 'Save Call, Remark &amp; Timeline →' }}
+                  </button>
+                </div>
+              </form>
+            </section>
 
             <!-- Attribution & Meta Summary -->
             <section class="card-block">
@@ -185,21 +237,31 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
               }
             </section>
 
-            <!-- Audit Activity Timeline -->
+            <!-- Unified Call, Remark & Follow-up Timeline -->
             <section class="card-block">
-              <h3>Activity &amp; Audit Timeline</h3>
-              @if (d.auditLogs.length === 0) {
-                <p class="empty-muted">No audit history yet.</p>
+              <div class="card-head-row">
+                <h3>Call, Remark &amp; Follow-up Timeline</h3>
+                <div class="tl-filters">
+                  <button type="button" [class.active]="timelineFilter() === 'ALL'" (click)="timelineFilter.set('ALL')">All</button>
+                  <button type="button" [class.active]="timelineFilter() === 'CALL'" (click)="timelineFilter.set('CALL')">Calls</button>
+                  <button type="button" [class.active]="timelineFilter() === 'REMARK'" (click)="timelineFilter.set('REMARK')">Remarks</button>
+                  <button type="button" [class.active]="timelineFilter() === 'FOLLOWUP'" (click)="timelineFilter.set('FOLLOWUP')">Follow-ups</button>
+                </div>
+              </div>
+              @if (filteredTimeline(d).length === 0) {
+                <p class="empty-muted">No activity recorded for this filter yet.</p>
               } @else {
                 <ul class="timeline">
-                  @for (a of d.auditLogs; track a.id) {
+                  @for (ev of filteredTimeline(d); track ev.key) {
                     <li>
-                      <div class="tl-dot"></div>
-                      <div>
-                        <strong>{{ a.action }}</strong>
-                        <span class="tl-who"> by {{ a.staffName }} • {{ a.createdAt | date:'short' }}</span>
-                        @if (a.details) {
-                          <p>{{ a.details }}</p>
+                      <span class="tl-badge" [attr.data-kind]="ev.kind">{{ ev.badge }}</span>
+                      <div class="tl-body">
+                        <div class="tl-top">
+                          <strong>{{ ev.title }}</strong>
+                          <span class="tl-who">{{ ev.actor }} • {{ ev.at | date:'short' }}</span>
+                        </div>
+                        @if (ev.details) {
+                          <p>{{ ev.details }}</p>
                         }
                       </div>
                     </li>
@@ -225,28 +287,28 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
       top: 0;
       right: 0;
       bottom: 0;
-      width: min(620px, 100vw);
-      background: #faf8f3;
-      border-left: 1px solid #e5e1d8;
+      width: min(650px, 100vw);
+      background: #f8fafc;
+      border-left: 1px solid #e2e8f0;
       z-index: 1010;
       display: flex;
       flex-direction: column;
-      box-shadow: -12px 0 36px rgba(11, 31, 58, 0.22);
+      box-shadow: -12px 0 36px rgba(15, 23, 42, 0.22);
     }
     .drawer-head {
-      background: #0b1f3a;
-      color: #faf8f3;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+      color: #ffffff;
       padding: 18px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 2px solid #c59b27;
+      border-bottom: 2px solid #2563eb;
     }
     .eyebrow {
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #e6c66a;
+      color: #93c5fd;
       font-weight: 700;
     }
     .drawer-head h2 {
@@ -300,16 +362,62 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
     }
     .card-block {
       background: #ffffff;
-      border: 1px solid #e5e1d8;
-      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
       padding: 16px;
     }
+    .call-card { border-color: #bfdbfe; background: #fbfdff; }
+    .card-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .card-head-row h3 { margin: 0; border-bottom: none; padding-bottom: 0; }
     .card-block h3 {
       margin: 0 0 12px;
       font-size: 0.96rem;
-      color: #0b1f3a;
-      border-bottom: 1px solid #f1ede4;
+      color: #0f172a;
+      border-bottom: 1px solid #f1f5f9;
       padding-bottom: 8px;
+    }
+    .pill-info {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .call-form { display: grid; gap: 10px; }
+    .outcome-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+    }
+    .full-label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; color: #334155; }
+    .full-label textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
     }
     .meta-grid {
       display: grid;
@@ -357,14 +465,14 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
       font-family: inherit;
     }
     .btn-primary {
-      background: #0b1f3a;
+      background: #1d4ed8;
       color: #fff;
-      border: 1px solid #0b1f3a;
+      border: 1px solid #1d4ed8;
     }
     .btn-gold {
-      background: #c59b27;
-      color: #0b1f3a;
-      border: 1px solid #b48a1e;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #0f172a;
     }
     .btn-outline {
       background: #fff;
@@ -393,9 +501,9 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
       gap: 8px;
     }
     .list-item {
-      background: #faf8f3;
-      border: 1px solid #e5e1d8;
-      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
       padding: 9px 11px;
       display: flex;
       justify-content: space-between;
@@ -429,6 +537,18 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
       cursor: pointer;
       white-space: nowrap;
     }
+    .tl-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tl-filters button {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+    .tl-filters button.active { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
     .timeline {
       list-style: none;
       padding: 0;
@@ -438,19 +558,32 @@ import { AdminCourseItem } from '../../../shared/models/auth.models';
     }
     .timeline li {
       display: flex;
+      align-items: flex-start;
       gap: 10px;
       font-size: 0.81rem;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
     }
-    .tl-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: #c59b27;
-      margin-top: 5px;
+    .tl-badge {
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.67rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
       flex-shrink: 0;
+      background: #e2e8f0;
+      color: #334155;
+      margin-top: 2px;
     }
-    .tl-who { color: #64748b; font-size: 0.76rem; }
-    .timeline p { margin: 2px 0 0; color: #334155; }
+    .tl-badge[data-kind='CALL'] { background: #dcfce7; color: #166534; }
+    .tl-badge[data-kind='REMARK'] { background: #dbeafe; color: #1d4ed8; }
+    .tl-badge[data-kind='FOLLOWUP'] { background: #fef3c7; color: #92400e; }
+    .tl-body { flex: 1; min-width: 0; }
+    .tl-top { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; }
+    .tl-who { color: #64748b; font-size: 0.74rem; }
+    .timeline p { margin: 4px 0 0; color: #1e293b; white-space: pre-wrap; }
     .empty-muted { color: #64748b; font-size: 0.82rem; margin: 0; }
     @media (max-width: 640px) {
       .meta-grid, .edit-grid, .fu-row { grid-template-columns: 1fr; }
@@ -471,9 +604,19 @@ export class LeadDetailsComponent implements OnChanges {
 
   readonly loading = signal(false);
   readonly saving = signal(false);
+  readonly loggingCall = signal(false);
+  readonly timelineFilter = signal<'ALL' | 'CALL' | 'REMARK' | 'FOLLOWUP'>('ALL');
   readonly detail = signal<LeadDetailResponse | null>(null);
   readonly courses = signal<AdminCourseItem[]>([]);
   readonly statusOptions = LEAD_STATUS_OPTIONS;
+  readonly callOutcomes = ['Connected', 'Interested', 'Busy / No Answer', 'Callback Requested', 'Switched Off'];
+
+  readonly callForm = this.fb.nonNullable.group({
+    outcome: ['Connected', Validators.required],
+    status: [''],
+    nextFollowUpAt: [''],
+    remark: ['']
+  });
 
   readonly editForm = this.fb.group({
     fullName: ['', Validators.required],
@@ -592,6 +735,103 @@ export class LeadDetailsComponent implements OnChanges {
       },
       error: (err) => this.toast.error(err?.error?.message || 'Failed to update follow-up.')
     });
+  }
+
+  submitCallLog(): void {
+    if (!this.leadId || this.callForm.invalid) return;
+    const raw = this.callForm.getRawValue();
+    this.loggingCall.set(true);
+    this.crmApi
+      .logCall(this.leadId, {
+        outcome: raw.outcome,
+        status: raw.status || undefined,
+        remark: raw.remark.trim() || undefined,
+        nextFollowUpAt: raw.nextFollowUpAt ? new Date(raw.nextFollowUpAt).toISOString() : undefined,
+        followUpNotes: raw.remark.trim() || undefined
+      })
+      .subscribe({
+        next: (updated) => {
+          this.loggingCall.set(false);
+          this.callForm.patchValue({ remark: '', status: '', nextFollowUpAt: '' });
+          this.detail.set(updated);
+          this.editForm.patchValue({
+            status: updated.lead.status,
+            remarks: updated.lead.remarks ?? ''
+          });
+          this.toast.success('Call outcome & timeline updated.');
+          this.leadUpdated.emit(updated.lead);
+        },
+        error: (err) => {
+          this.loggingCall.set(false);
+          this.toast.error(err?.error?.message || 'Failed to log call.');
+        }
+      });
+  }
+
+  filteredTimeline(d: LeadDetailResponse): Array<{
+    key: string;
+    kind: 'CALL' | 'REMARK' | 'FOLLOWUP' | 'AUDIT';
+    badge: string;
+    title: string;
+    actor: string;
+    details: string;
+    at: string;
+  }> {
+    const items: Array<{
+      key: string;
+      kind: 'CALL' | 'REMARK' | 'FOLLOWUP' | 'AUDIT';
+      badge: string;
+      title: string;
+      actor: string;
+      details: string;
+      at: string;
+    }> = [];
+
+    for (const a of d.auditLogs) {
+      const details = a.details || '';
+      let kind: 'CALL' | 'REMARK' | 'FOLLOWUP' | 'AUDIT' = 'AUDIT';
+      let badge = 'EVENT';
+      let title = a.action.replace(/_/g, ' ');
+      if (a.action === 'CALL_LOGGED') {
+        kind = 'CALL';
+        badge = 'CALL';
+        title = 'Phone Call Logged';
+      } else if (details.includes('Remark updated') || details.includes('Status updated') || details.includes('status:')) {
+        kind = 'REMARK';
+        badge = 'REMARK';
+        title = 'Remark / Status Updated';
+      } else if (a.action.startsWith('FOLLOW_UP_') || a.action.startsWith('FOLLOWUP_')) {
+        kind = 'FOLLOWUP';
+        badge = 'FOLLOW-UP';
+        title = a.action === 'FOLLOW_UP_SCHEDULED' ? 'Follow-up Scheduled' : 'Follow-up Updated';
+      }
+      items.push({
+        key: `audit-${a.id}`,
+        kind,
+        badge,
+        title,
+        actor: a.staffName,
+        details,
+        at: a.createdAt
+      });
+    }
+
+    for (const n of d.notes) {
+      if (n.note.startsWith('📞 Call (')) continue;
+      items.push({
+        key: `note-${n.id}`,
+        kind: 'REMARK',
+        badge: 'NOTE',
+        title: 'Internal Note',
+        actor: n.staffName,
+        details: n.note,
+        at: n.createdAt
+      });
+    }
+
+    items.sort((x, y) => new Date(y.at).getTime() - new Date(x.at).getTime());
+    const f = this.timelineFilter();
+    return f === 'ALL' ? items : items.filter((i) => i.kind === f);
   }
 
   whatsappLink(lead: CrmLead): string {

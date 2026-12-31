@@ -129,8 +129,10 @@ public final class AdminDtos {
     ) {}
 
     public record UpdateCourseRequest(
+            Long categoryId,
             String title,
             String shortDescription,
+            String overview,
             String duration,
             String deliveryMode,
             String level,
@@ -221,6 +223,28 @@ public final class AdminDtos {
     public record UpdateApplicationRequest(
             @NotBlank @Size(max = 40) String status,
             @Size(max = 500) String notes
+    ) {}
+
+    public record SavePlacedStudentRequest(
+            @NotBlank @Size(max = 150) String studentName,
+            @Size(max = 500) String studentPhotoUrl,
+            @NotBlank @Size(max = 160) String companyName,
+            @Size(max = 500) String companyLogoUrl,
+            @NotBlank @Size(max = 180) String positionTitle,
+            @Size(max = 180) String courseTitle,
+            @Size(max = 80) String packageOffered,
+            @Size(max = 1000) String quote,
+            Boolean published,
+            Integer displayOrder
+    ) {}
+
+    public record TogglePublishRequest(
+            @NotNull Boolean published
+    ) {}
+
+    public record PlacementMediaUploadDto(
+            String url,
+            String fileName
     ) {}
 
     public record DashboardSummaryDto(

@@ -134,5 +134,23 @@ public final class StudentDtos {
             String resumeUrl,
             String resumeFileName
     ) {}
+
+    public record CourseInterestRequest(
+            Long courseId,
+            @Size(max = 160)
+            String courseSlug,
+            @Size(max = 160)
+            String courseTitle,
+            @Size(max = 160)
+            String preferredMode,
+            @Size(max = 500)
+            String note
+    ) {}
+
+    public record CourseInterestResponse(
+            StudentProfileDto profile,
+            Long leadId,
+            String message
+    ) {}
 }
 

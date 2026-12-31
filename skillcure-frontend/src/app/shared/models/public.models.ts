@@ -131,10 +131,25 @@ export interface Testimonial {
   rating: number;
 }
 
+export interface PlacedStudent {
+  id: number;
+  studentName: string;
+  studentPhotoUrl: string | null;
+  companyName: string;
+  companyLogoUrl: string | null;
+  positionTitle: string;
+  courseTitle: string | null;
+  packageOffered: string | null;
+  quote: string | null;
+  published: boolean;
+  displayOrder: number;
+}
+
 export interface PlacementHighlights {
   partners: PartnerCompany[];
   hiringDrives: HiringDrive[];
   testimonials: Testimonial[];
+  placedStudents?: PlacedStudent[];
 }
 
 export interface EnquiryRequest {

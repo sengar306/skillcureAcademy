@@ -94,6 +94,14 @@ public final class CrmDtos {
             Boolean isInternal
     ) {}
 
+    public record LogCallRequest(
+            @NotBlank @Size(max = 80) String outcome,
+            @Size(max = 2000) String remark,
+            @Size(max = 50) String status,
+            Instant nextFollowUpAt,
+            @Size(max = 1000) String followUpNotes
+    ) {}
+
     public record FollowUpDto(
             Long id,
             Long leadId,

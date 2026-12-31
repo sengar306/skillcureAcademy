@@ -100,6 +100,21 @@ export class CrmApiService {
       .pipe(map((r) => r.data));
   }
 
+  logCall(
+    leadId: number,
+    payload: {
+      outcome: string;
+      remark?: string;
+      status?: string;
+      nextFollowUpAt?: string;
+      followUpNotes?: string;
+    },
+  ): Observable<LeadDetailResponse> {
+    return this.http
+      .post<ApiResponse<LeadDetailResponse>>(`${this.crmUrl}/leads/${leadId}/call`, payload)
+      .pipe(map((r) => r.data));
+  }
+
   listFollowUps(bucket: 'ALL' | 'TODAY' | 'OVERDUE' | 'UPCOMING' | 'COMPLETED' = 'ALL'): Observable<FollowUpItem[]> {
     const params = new HttpParams().set('bucket', bucket);
     return this.http

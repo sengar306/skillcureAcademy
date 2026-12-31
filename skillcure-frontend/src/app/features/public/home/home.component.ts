@@ -332,7 +332,7 @@ import {
               [class.active]="courseViewMode() === 'popular'"
               (click)="setCourseViewMode('popular')"
             >
-              Popular (6)
+              Popular ({{ popularCourseCount() }})
             </button>
             <button
               type="button"
@@ -340,7 +340,7 @@ import {
               [class.active]="courseViewMode() === 'all'"
               (click)="setCourseViewMode('all')"
             >
-              All 13 Courses
+              All {{ allCourses().length }} Courses
             </button>
             <button
               type="button"
@@ -429,7 +429,7 @@ import {
 
           <div class="frame-footer">
             <a routerLink="/courses" class="sc-btn sc-btn--outline" appMagnetic>
-              Search &amp; Compare All 13 Programs →
+              Search &amp; Compare All {{ allCourses().length }} Programs →
             </a>
           </div>
         </div>
@@ -947,6 +947,22 @@ import {
     </section>
   `,
   styles: [`
+    /* 40% reduced border-radius on Home page cards & buttons */
+    :host {
+      --sc-radius: 10px;
+    }
+    :host ::ng-deep .sc-btn { border-radius: 7px; }
+    :host ::ng-deep .sc-impact-tile,
+    :host ::ng-deep .mentor-photo-box { border-radius: 10px; }
+    :host ::ng-deep .prog-card { border-radius: 11px; }
+    :host ::ng-deep .prog-card .prog-btn,
+    :host ::ng-deep .prog-card .outcomes-panel,
+    :host ::ng-deep .prog-card .prog-metrics { border-radius: 7px; }
+    :host ::ng-deep .prog-card .tab-switch button,
+    :host ::ng-deep .prog-card .compare-btn,
+    :host ::ng-deep .prog-card .demo-pill { border-radius: 5px; }
+    :host ::ng-deep .pill { border-radius: 12px; }
+
     /* HERO + SPOTLIGHT + SPLIT-TEXT */
     .hero-section {
       position: relative;
@@ -1105,7 +1121,7 @@ import {
     .hero-studio {
       background: linear-gradient(145deg, #071738 0%, #0a2463 62%, #13398c 100%);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px;
+      border-radius: 13px;
       padding: 26px;
       color: #fff;
       box-shadow: 0 28px 58px -18px rgba(7, 23, 56, 0.45);
@@ -1168,7 +1184,7 @@ import {
       align-items: center;
       gap: 10px;
       padding: 10px 11px;
-      border-radius: 13px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #fff;
@@ -1182,7 +1198,7 @@ import {
     }
     .studio-preview {
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.14);
       margin-bottom: 16px;
@@ -1242,7 +1258,7 @@ import {
       font-size: 0.76rem;
       font-weight: 800;
       padding: 6px 12px;
-      border-radius: 8px;
+      border-radius: 5px;
       cursor: pointer;
     }
     .track-ico {
@@ -1432,7 +1448,7 @@ import {
     .mc-card {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
+      border-radius: 10px;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -1558,7 +1574,7 @@ import {
     }
     .mosaic-hero {
       background: linear-gradient(135deg, #071738 0%, #0a2463 65%, #1d4ed8 100%);
-      border-radius: 20px;
+      border-radius: 12px;
       padding: 24px;
       color: #fff;
       box-shadow: 0 22px 44px -18px rgba(7, 23, 56, 0.42);
@@ -1609,7 +1625,7 @@ import {
     .mosaic-stat,
     .mosaic-campus {
       padding: 18px 20px;
-      border-radius: 16px;
+      border-radius: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1677,7 +1693,7 @@ import {
       justify-content: space-between;
       gap: 12px;
       padding: 10px 14px;
-      border-radius: 16px;
+      border-radius: 10px;
       margin-bottom: 14px;
       box-shadow: var(--sc-shadow-md);
     }
@@ -1687,13 +1703,13 @@ import {
       gap: 4px;
       background: #f8fafc;
       padding: 4px;
-      border-radius: 11px;
+      border-radius: 7px;
     }
     .mode-tab {
       border: none;
       background: transparent;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 5px;
       font-family: inherit;
       font-size: 0.85rem;
       font-weight: 700;
@@ -1713,7 +1729,7 @@ import {
       align-items: center;
       gap: 8px;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 6px;
       border: 1px solid var(--sc-border);
       background: #f8fafc;
       color: var(--sc-slate-500);
@@ -1750,7 +1766,7 @@ import {
       font-size: 0.8rem;
       font-weight: 700;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 6px;
       cursor: pointer;
     }
     .goal-banner {
@@ -1760,7 +1776,7 @@ import {
       justify-content: space-between;
       gap: 10px;
       padding: 10px 16px;
-      border-radius: 12px;
+      border-radius: 7px;
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       font-size: 0.84rem;
@@ -1815,7 +1831,7 @@ import {
     }
     .fellowship-banner {
       background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 55%, #1e40af 100%);
-      border-radius: 22px;
+      border-radius: 13px;
       padding: 44px 48px;
       color: #fff;
       display: grid;
@@ -1858,7 +1874,7 @@ import {
       color: #1d4ed8;
       font-weight: 700;
       padding: 13px 24px;
-      border-radius: 12px;
+      border-radius: 7px;
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
       transition: transform 0.2s ease;
     }
@@ -1871,7 +1887,7 @@ import {
       background: #fff;
       color: var(--sc-navy);
       padding: 28px;
-      border-radius: 18px;
+      border-radius: 11px;
       box-shadow: 0 24px 40px rgba(15, 23, 42, 0.28);
     }
     .tilted-eyebrow {
@@ -1998,7 +2014,7 @@ import {
     }
     .centre-card {
       padding: 30px;
-      border-radius: 20px;
+      border-radius: 12px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
@@ -2059,7 +2075,7 @@ import {
     .centre-highlight {
       width: 100%;
       padding: 12px 14px;
-      border-radius: 12px;
+      border-radius: 7px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.12);
       display: flex;
@@ -2227,7 +2243,7 @@ import {
     .consult-form-box {
       background: #fff;
       border: 1px solid var(--sc-border);
-      border-radius: 16px;
+      border-radius: 10px;
       padding: 22px 24px;
       box-shadow: var(--sc-shadow-md);
     }
@@ -2527,6 +2543,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     const start = this.mentorOffset();
     return Array.from({ length: 4 }, (_, idx) => this.mentors[(start + idx) % this.mentors.length]);
   });
+
+  readonly popularCourseCount = computed(() => this.allCourses().filter((c) => c.popular).length);
 
   readonly visibleCourses = computed(() => {
     const cat = this.selectedCategory();

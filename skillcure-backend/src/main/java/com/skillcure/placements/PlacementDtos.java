@@ -63,10 +63,41 @@ public final class PlacementDtos {
         }
     }
 
+    public record PlacedStudentDto(
+            Long id,
+            String studentName,
+            String studentPhotoUrl,
+            String companyName,
+            String companyLogoUrl,
+            String positionTitle,
+            String courseTitle,
+            String packageOffered,
+            String quote,
+            boolean published,
+            Integer displayOrder
+    ) {
+        public static PlacedStudentDto from(PlacedStudent p) {
+            return new PlacedStudentDto(
+                    p.getId(),
+                    p.getStudentName(),
+                    p.getStudentPhotoUrl(),
+                    p.getCompanyName(),
+                    p.getCompanyLogoUrl(),
+                    p.getPositionTitle(),
+                    p.getCourseTitle(),
+                    p.getPackageOffered(),
+                    p.getQuote(),
+                    Boolean.TRUE.equals(p.getPublished()),
+                    p.getDisplayOrder()
+            );
+        }
+    }
+
     public record PlacementHighlightsDto(
             List<PartnerDto> partners,
             List<JobDriveDto> hiringDrives,
-            List<TestimonialDto> testimonials
+            List<TestimonialDto> testimonials,
+            List<PlacedStudentDto> placedStudents
     ) {}
 }
 

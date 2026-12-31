@@ -1,6 +1,8 @@
 package com.skillcure.admin;
 
 import com.skillcure.common.response.ApiResponse;
+import com.skillcure.courses.CourseDtos;
+import com.skillcure.placements.PlacementDtos;
 import com.skillcure.security.CustomUserPrincipal;
 import com.skillcure.student.StudentDtos;
 import jakarta.validation.Valid;
@@ -8,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -85,6 +88,12 @@ public class AdminController {
         return ApiResponse.ok("Enrollment updated.", adminService.upsertStudentEnrollment(studentId, request));
     }
 
+    @GetMapping("/categories")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MANAGER', 'TRAINER', 'COUNSELLOR')")
+    public ApiResponse<List<CourseDtos.CategoryDto>> listCategories() {
+        return ApiResponse.ok(adminService.listCategories());
+    }
+
     @GetMapping("/courses")
     @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'MANAGER', 'TRAINER', 'COUNSELLOR')")
     public ApiResponse<List<AdminDtos.AdminCourseDto>> listCourses() {
@@ -93,7 +102,7 @@ public class AdminController {
 
     @PostMapping("/courses")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'TRAINER')")
     public ApiResponse<AdminDtos.AdminCourseDto> createCourse(@Valid @RequestBody AdminDtos.CreateCourseRequest request) {
         return ApiResponse.ok("Course created.", adminService.createCourse(request));
     }
@@ -105,6 +114,13 @@ public class AdminController {
             @Valid @RequestBody AdminDtos.UpdateCourseRequest request
     ) {
         return ApiResponse.ok("Course updated.", adminService.updateCourse(id, request));
+    }
+
+    @DeleteMapping("/courses/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'TRAINER')")
+    public ApiResponse<Void> deleteCourse(@PathVariable Long id) {
+        adminService.deleteCourse(id);
+        return ApiResponse.ok("Course deleted.", null);
     }
 
     @GetMapping("/batches")
@@ -155,6 +171,57 @@ public class AdminController {
             @Valid @RequestBody AdminDtos.UpdateApplicationRequest request
     ) {
         return ApiResponse.ok("Application updated.", adminService.updateApplication(id, request));
+    }
+
+    @GetMapping("/placements/students")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<List<PlacementDtos.PlacedStudentDto>> listPlacedStudents() {
+        return ApiResponse.ok(adminService.listPlacedStudents());
+    }
+
+    @PostMapping("/placements/students")
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<PlacementDtos.PlacedStudentDto> createPlacedStudent(
+            @Valid @RequestBody AdminDtos.SavePlacedStudentRequest request
+    ) {
+        return ApiResponse.ok("Placed student created.", adminService.createPlacedStudent(request));
+    }
+
+    @PutMapping("/placements/students/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<PlacementDtos.PlacedStudentDto> updatePlacedStudent(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminDtos.SavePlacedStudentRequest request
+    ) {
+        return ApiResponse.ok("Placed student updated.", adminService.updatePlacedStudent(id, request));
+    }
+
+    @PatchMapping("/placements/students/{id}/publish")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<PlacementDtos.PlacedStudentDto> togglePlacedStudentPublish(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminDtos.TogglePublishRequest request
+    ) {
+        return ApiResponse.ok(
+                Boolean.TRUE.equals(request.published()) ? "Placed student published." : "Placed student unpublished.",
+                adminService.togglePlacedStudentPublish(id, Boolean.TRUE.equals(request.published()))
+        );
+    }
+
+    @DeleteMapping("/placements/students/{id}")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<Void> deletePlacedStudent(@PathVariable Long id) {
+        adminService.deletePlacedStudent(id);
+        return ApiResponse.ok("Placed student deleted.", null);
+    }
+
+    @PostMapping("/placements/media")
+    @PreAuthorize("hasAnyRole('SUPER_ADMIN', 'ADMIN', 'PLACEMENT_MANAGER')")
+    public ApiResponse<AdminDtos.PlacementMediaUploadDto> uploadPlacementMedia(
+            @RequestParam("file") MultipartFile file
+    ) {
+        return ApiResponse.ok("Image uploaded.", adminService.storePlacementMedia(file));
     }
 }
 

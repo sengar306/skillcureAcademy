@@ -8,6 +8,7 @@ import com.skillcure.common.exception.ResourceNotFoundException;
 import com.skillcure.courses.Course;
 import com.skillcure.courses.CourseCategory;
 import com.skillcure.courses.CourseCategoryRepository;
+import com.skillcure.courses.CourseDtos;
 import com.skillcure.courses.CourseRepository;
 import com.skillcure.leads.Lead;
 import com.skillcure.leads.LeadRepository;
@@ -15,20 +16,31 @@ import com.skillcure.placements.Company;
 import com.skillcure.placements.CompanyRepository;
 import com.skillcure.placements.JobOpportunity;
 import com.skillcure.placements.JobOpportunityRepository;
+import com.skillcure.placements.PlacedStudent;
+import com.skillcure.placements.PlacedStudentRepository;
+import com.skillcure.placements.PlacementDtos;
 import com.skillcure.student.*;
 import com.skillcure.users.Role;
 import com.skillcure.users.User;
 import com.skillcure.users.UserRepository;
 import com.skillcure.users.UserType;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 @Service
 public class AdminService {
+
+    private static final Set<String> ALLOWED_MEDIA_EXTENSIONS = Set.of("png", "jpg", "jpeg", "webp", "gif", "svg");
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -42,6 +54,8 @@ public class AdminService {
     private final TrainerRepository trainerRepository;
     private final CompanyRepository companyRepository;
     private final JobOpportunityRepository jobRepository;
+    private final PlacedStudentRepository placedStudentRepository;
+    private final Path placementUploadDir;
 
     public AdminService(
             UserRepository userRepository,
@@ -55,7 +69,9 @@ public class AdminService {
             BatchRepository batchRepository,
             TrainerRepository trainerRepository,
             CompanyRepository companyRepository,
-            JobOpportunityRepository jobRepository
+            JobOpportunityRepository jobRepository,
+            PlacedStudentRepository placedStudentRepository,
+            @Value("${app.storage.placement-upload-dir:uploads/placements}") String placementUploadDir
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -69,6 +85,8 @@ public class AdminService {
         this.trainerRepository = trainerRepository;
         this.companyRepository = companyRepository;
         this.jobRepository = jobRepository;
+        this.placedStudentRepository = placedStudentRepository;
+        this.placementUploadDir = Path.of(placementUploadDir).toAbsolutePath().normalize();
     }
 
     @Transactional(readOnly = true)
@@ -421,12 +439,25 @@ public class AdminService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public List<CourseDtos.CategoryDto> listCategories() {
+        return categoryRepository.findAll().stream()
+                .map(CourseDtos.CategoryDto::from)
+                .toList();
+    }
+
     @Transactional
     public AdminDtos.AdminCourseDto updateCourse(Long id, AdminDtos.UpdateCourseRequest req) {
         Course c = courseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found."));
+        if (req.categoryId() != null) {
+            CourseCategory cat = categoryRepository.findById(req.categoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Course category not found."));
+            c.setCategory(cat);
+        }
         if (req.title() != null && !req.title().isBlank()) c.setTitle(req.title().trim());
         if (req.shortDescription() != null && !req.shortDescription().isBlank()) c.setShortDescription(req.shortDescription().trim());
+        if (req.overview() != null && !req.overview().isBlank()) c.setOverview(req.overview().trim());
         if (req.duration() != null && !req.duration().isBlank()) c.setDuration(req.duration().trim());
         if (req.deliveryMode() != null && !req.deliveryMode().isBlank()) c.setDeliveryMode(req.deliveryMode().trim());
         if (req.level() != null && !req.level().isBlank()) c.setLevel(req.level().trim());
@@ -449,6 +480,31 @@ public class AdminService {
                 Boolean.TRUE.equals(saved.getPopular()),
                 Boolean.TRUE.equals(saved.getPublished())
         );
+    }
+
+    @Transactional
+    public void deleteCourse(Long id) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Course not found."));
+        boolean hasBatches = batchRepository.findAll().stream().anyMatch(b -> b.getCourse().getId().equals(id));
+        if (hasBatches) {
+            throw new IllegalStateException("This course has scheduled batches—hide/unpublish it instead of deleting.");
+        }
+        for (Lead lead : leadRepository.findAll()) {
+            if (lead.getCourse() != null && lead.getCourse().getId().equals(id)) {
+                lead.setCourseInterestText(course.getTitle());
+                lead.setCourse(null);
+                leadRepository.save(lead);
+            }
+        }
+        for (StudentProfile sp : studentProfileRepository.findAllWithUserAndCourse()) {
+            if (sp.getInterestedCourse() != null && sp.getInterestedCourse().getId().equals(id)) {
+                sp.setCareerTrack(course.getTitle());
+                sp.setInterestedCourse(null);
+                studentProfileRepository.save(sp);
+            }
+        }
+        courseRepository.delete(course);
     }
 
     @Transactional(readOnly = true)
@@ -545,13 +601,102 @@ public class AdminService {
                 .orElseGet(() -> toApplicationDto(app));
     }
 
+    @Transactional(readOnly = true)
+    public List<PlacementDtos.PlacedStudentDto> listPlacedStudents() {
+        return placedStudentRepository.findAllByOrderByDisplayOrderAscIdDesc().stream()
+                .map(PlacementDtos.PlacedStudentDto::from)
+                .toList();
+    }
+
+    @Transactional
+    public PlacementDtos.PlacedStudentDto createPlacedStudent(AdminDtos.SavePlacedStudentRequest req) {
+        PlacedStudent entity = new PlacedStudent();
+        applyPlacedStudentFields(entity, req);
+        return PlacementDtos.PlacedStudentDto.from(placedStudentRepository.save(entity));
+    }
+
+    @Transactional
+    public PlacementDtos.PlacedStudentDto updatePlacedStudent(Long id, AdminDtos.SavePlacedStudentRequest req) {
+        PlacedStudent entity = placedStudentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Placed student record not found."));
+        applyPlacedStudentFields(entity, req);
+        return PlacementDtos.PlacedStudentDto.from(placedStudentRepository.save(entity));
+    }
+
+    @Transactional
+    public PlacementDtos.PlacedStudentDto togglePlacedStudentPublish(Long id, boolean published) {
+        PlacedStudent entity = placedStudentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Placed student record not found."));
+        entity.setPublished(published);
+        return PlacementDtos.PlacedStudentDto.from(placedStudentRepository.save(entity));
+    }
+
+    @Transactional
+    public void deletePlacedStudent(Long id) {
+        if (!placedStudentRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Placed student record not found.");
+        }
+        placedStudentRepository.deleteById(id);
+    }
+
+    public AdminDtos.PlacementMediaUploadDto storePlacementMedia(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Please select an image file to upload.");
+        }
+        if (file.getSize() > 5L * 1024 * 1024) {
+            throw new IllegalArgumentException("Image file size must be 5 MB or smaller.");
+        }
+        String originalName = file.getOriginalFilename() == null ? "image.png" : Path.of(file.getOriginalFilename()).getFileName().toString();
+        String ext = "";
+        int dotIdx = originalName.lastIndexOf('.');
+        if (dotIdx > -1 && dotIdx < originalName.length() - 1) {
+            ext = originalName.substring(dotIdx + 1).toLowerCase(Locale.ROOT);
+        }
+        if (!ALLOWED_MEDIA_EXTENSIONS.contains(ext)) {
+            throw new IllegalArgumentException("Only PNG, JPG, JPEG, WEBP, GIF, and SVG images are supported.");
+        }
+
+        String storedFileName = "placed-" + UUID.randomUUID() + "." + ext;
+        try {
+            Files.createDirectories(placementUploadDir);
+            Path target = placementUploadDir.resolve(storedFileName).normalize();
+            Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to store placement image.", e);
+        }
+        return new AdminDtos.PlacementMediaUploadDto("/uploads/placements/" + storedFileName, originalName);
+    }
+
+    private static void applyPlacedStudentFields(PlacedStudent p, AdminDtos.SavePlacedStudentRequest req) {
+        p.setStudentName(req.studentName().trim());
+        p.setStudentPhotoUrl(trimOrNull(req.studentPhotoUrl()));
+        p.setCompanyName(req.companyName().trim());
+        p.setCompanyLogoUrl(trimOrNull(req.companyLogoUrl()));
+        p.setPositionTitle(req.positionTitle().trim());
+        p.setCourseTitle(trimOrNull(req.courseTitle()));
+        p.setPackageOffered(trimOrNull(req.packageOffered()));
+        p.setQuote(trimOrNull(req.quote()));
+        if (req.published() != null) {
+            p.setPublished(req.published());
+        }
+        if (req.displayOrder() != null) {
+            p.setDisplayOrder(req.displayOrder());
+        }
+    }
+
+    private static String trimOrNull(String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
     public static List<String> allowedModulesForRole(Role role) {
         return switch (role) {
-            case SUPER_ADMIN -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "META_SETTINGS", "STAFF", "STUDENTS", "COURSES", "BATCHES", "PLACEMENTS");
-            case ADMIN -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "META_SETTINGS", "STAFF", "STUDENTS", "COURSES", "BATCHES", "PLACEMENTS");
-            case MANAGER -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "STUDENTS", "COURSES_VIEW", "BATCHES_VIEW");
-            case COUNSELLOR -> List.of("OVERVIEW", "MY_LEADS", "FOLLOW_UPS", "STUDENTS", "COURSES_VIEW", "BATCHES_VIEW");
-            case TRAINER -> List.of("OVERVIEW", "STUDENTS", "COURSES", "BATCHES");
+            case SUPER_ADMIN -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "META_SETTINGS", "STAFF", "STUDENTS", "COURSES", "BATCHES", "PLACEMENTS", "MENTOR_NOTES", "APTITUDE");
+            case ADMIN -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "META_SETTINGS", "STAFF", "STUDENTS", "COURSES", "BATCHES", "PLACEMENTS", "MENTOR_NOTES", "APTITUDE");
+            case MANAGER -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "CAMPAIGNS", "REPORTS", "STUDENTS", "COURSES_VIEW", "BATCHES_VIEW", "MENTOR_NOTES", "APTITUDE");
+            case COUNSELLOR -> List.of("OVERVIEW", "LEADS", "MY_LEADS", "FOLLOW_UPS", "STUDENTS", "COURSES_VIEW", "BATCHES_VIEW");
+            case TRAINER -> List.of("OVERVIEW", "STUDENTS", "COURSES", "BATCHES", "MENTOR_NOTES", "APTITUDE");
             case PLACEMENT_MANAGER -> List.of("OVERVIEW", "STUDENTS", "PLACEMENTS");
             case STUDENT -> List.of();
         };

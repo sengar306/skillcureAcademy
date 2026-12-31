@@ -123,6 +123,16 @@ public class CrmController {
         return ApiResponse.ok("Note added.", crmService.addNote(id, request, principal));
     }
 
+    @PostMapping("/leads/{id}/call")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<CrmDtos.LeadDetailResponse> logCall(
+            @PathVariable Long id,
+            @Valid @RequestBody CrmDtos.LogCallRequest request,
+            @AuthenticationPrincipal CustomUserPrincipal principal
+    ) {
+        return ApiResponse.ok("Call & timeline updated.", crmService.logCall(id, request, principal));
+    }
+
     @GetMapping("/follow-ups")
     public ApiResponse<List<CrmDtos.FollowUpDto>> listFollowUps(
             @AuthenticationPrincipal CustomUserPrincipal principal,

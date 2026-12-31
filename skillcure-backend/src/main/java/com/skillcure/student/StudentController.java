@@ -55,6 +55,16 @@ public class StudentController {
         return ApiResponse.ok("Enrolled successfully.", studentService.enrollInCourse(principal.getUserId(), courseId));
     }
 
+    @PostMapping("/interests")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<StudentDtos.CourseInterestResponse> saveCourseInterest(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @Valid @RequestBody StudentDtos.CourseInterestRequest request
+    ) {
+        StudentDtos.CourseInterestResponse resp = studentService.saveCourseInterest(principal.getUserId(), request);
+        return ApiResponse.ok(resp.message(), resp);
+    }
+
     @PostMapping("/jobs/{jobId}/apply")
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<StudentDtos.StudentJobDto> applyToJob(

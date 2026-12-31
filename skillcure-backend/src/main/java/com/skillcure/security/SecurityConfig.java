@@ -55,7 +55,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/public/**").permitAll()
                         .requestMatchers("/api/v1/webhooks/meta/**").permitAll()
                         .requestMatchers("/api/v1/auth/student/**", "/api/v1/auth/staff/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/uploads/resumes/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/uploads/resumes/**", "/uploads/placements/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info", "/swagger-ui/**", "/swagger-ui.html", "/api-docs/**").permitAll()
                         .requestMatchers("/api/v1/student/**").hasRole("STUDENT")
                         .requestMatchers("/api/v1/admin/**").hasAnyRole("SUPER_ADMIN", "ADMIN", "MANAGER", "COUNSELLOR", "TRAINER", "PLACEMENT_MANAGER")
